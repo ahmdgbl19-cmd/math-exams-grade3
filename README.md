@@ -11,6 +11,8 @@
 | الباحة | ٣٧ سؤالًا | ٤٠ | [baha.html](baha.html) | [baha-print.pdf](baha-print.pdf) | [baha-original.pdf](baha-original.pdf) |
 | عسير | ٣٠ سؤالًا | ٤٠ | [asir.html](asir.html) | [asir-print.pdf](asir-print.pdf) | [asir-original.pdf](asir-original.pdf) |
 | جدة | ٤٠ سؤالًا | ٤٠ | [jeddah.html](jeddah.html) | [jeddah-print.pdf](jeddah-print.pdf) | [jeddah-original.pdf](jeddah-original.pdf) |
+| الرياض | ٣٢ سؤالًا | ٤٠ | [riyadh.html](riyadh.html) | [riyadh-print.pdf](riyadh-print.pdf) | [riyadh-original.pdf](riyadh-original.pdf) |
+| النموذج الثاني (نموذج الإجابة، إشراف معلمات ثالث) | ٤١ سؤالًا | ٤٠ | [model2.html](model2.html) | — | — |
 | تدريب (أ. أحمد أبو جبل) | ٥٣ سؤالًا (٣ أسئلة رئيسية) | — | [practice.html](practice.html) | — | — |
 
 - التصحيح فوري: الأخضر إجابة صحيحة، والوردي/الأحمر إجابة خاطئة مع إمكانية المحاولة مرة أخرى وصوت تنبيه.
@@ -20,6 +22,6 @@
 ## الملفات
 
 - `index.html` — الواجهة الرئيسية (افتحها وابدأ).
-- `baha.html` / `asir.html` / `jeddah.html` / `practice.html` — الاختبارات التفاعلية.
-- `baha-print.pdf` / `asir-print.pdf` / `jeddah-print.pdf` — نسخ للطباعة بخيارات مكتوبة (الإجابات معلّمة ✓ للمعلم).
-- `baha-original.pdf` / `asir-original.pdf` / `jeddah-original.pdf` — الأوراق الأصلية كما رُفعت.
+- `baha.html` / `asir.html` / `jeddah.html` / `riyadh.html` / `model2.html` / `practice.html` — الاختبارات التفاعلية.
+- `baha-print.pdf` / `asir-print.pdf` / `jeddah-print.pdf` / `riyadh-print.pdf` — نسخ للطباعة بخيارات مكتوبة (الإجابات معلّمة ✓ للمعلم).
+- `baha-original.pdf` / `asir-original.pdf` / `jeddah-original.pdf` / `riyadh-original.pdf` — الأوراق الأصلية كما رُفعت.
