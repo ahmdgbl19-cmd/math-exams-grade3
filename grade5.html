@@ -282,5 +282,55 @@ document.querySelectorAll('.icon-btn, .start').forEach(function(el){
   });
 });
 </script>
+<!-- original-notice -->
+<style>
+#origNotice{position:fixed;inset:0;background:rgba(43,26,10,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:18px}
+#origNotice.open{display:flex}
+#origNotice .box{background:#fffdf7;border:3px solid #b8860b;border-radius:18px;max-width:480px;width:100%;padding:26px 24px;text-align:center;font-family:'Tajawal',sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+#origNotice .icon{font-size:40px;line-height:1;margin-bottom:10px}
+#origNotice p{font-size:19px;font-weight:700;color:#4a2f14;line-height:1.9;margin:0 0 20px}
+#origNotice .btns{display:flex;gap:12px;justify-content:center}
+#origNotice button{font-family:inherit;font-size:18px;font-weight:800;border-radius:12px;padding:10px 34px;cursor:pointer;border:2px solid #b8860b}
+#origNotice .ok{background:#b8860b;color:#fff}
+#origNotice .cancel{background:#fff;color:#8a6d1f}
+</style>
+<div id="origNotice" role="alertdialog" aria-modal="true" aria-label="تنويه">
+  <div class="box">
+    <div class="icon">⚠️</div>
+    <p>الأخطاء في هذا الملف نعتذر عن وجودها، لكن الملف موجود بهذه الصورة على الإنترنت.</p>
+    <div class="btns">
+      <button type="button" class="ok" id="origNoticeOk">موافق</button>
+      <button type="button" class="cancel" id="origNoticeCancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  if(window.__origNoticeBound) return; window.__origNoticeBound=true;
+  var modal=document.getElementById('origNotice');
+  var okBtn=document.getElementById('origNoticeOk');
+  var cancelBtn=document.getElementById('origNoticeCancel');
+  var pending=null;
+  document.addEventListener('click',function(e){
+    var a=e.target.closest?e.target.closest('a[href$="-original.pdf"]'):null;
+    if(!a) return;
+    e.preventDefault();
+    pending=a.getAttribute('href');
+    modal.classList.add('open');
+    okBtn.focus();
+  });
+  function close(){modal.classList.remove('open');pending=null;}
+  okBtn.addEventListener('click',function(){
+    if(!pending){close();return;}
+    var href=pending; close();
+    var t=document.createElement('a');
+    t.href=href; t.setAttribute('download','');
+    document.body.appendChild(t); t.click(); t.remove();
+  });
+  cancelBtn.addEventListener('click',close);
+  modal.addEventListener('click',function(e){if(e.target===modal)close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+})();
+</script>
 </body>
 </html>
