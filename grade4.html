@@ -316,9 +316,12 @@ document.querySelectorAll('.icon-btn, .start').forEach(function(el){
 <style>
 #origNotice{position:fixed;inset:0;background:rgba(43,26,10,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:18px}
 #origNotice.open{display:flex}
-#origNotice .box{background:#fffdf7;border:3px solid #b8860b;border-radius:18px;max-width:480px;width:100%;padding:26px 24px;text-align:center;font-family:'Tajawal',sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+#origNotice .box{background:#fffdf7;border:3px solid #b8860b;border-radius:18px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:26px 24px;text-align:center;font-family:'Tajawal',sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.35)}
 #origNotice .icon{font-size:40px;line-height:1;margin-bottom:10px}
-#origNotice p{font-size:19px;font-weight:700;color:#4a2f14;line-height:1.9;margin:0 0 20px}
+#origNotice p{font-size:19px;font-weight:700;color:#4a2f14;line-height:1.9;margin:0 0 14px}
+#origNotice .details{display:none;text-align:right;background:#fdf3e0;border:2px dashed #b8860b;border-radius:12px;padding:12px 16px;margin:0 0 18px}
+#origNotice .details h4{margin:0 0 8px;font-size:16px;color:#8a5a00}
+#origNotice .details ul{margin:0;padding:0 18px 0 0;font-size:15.5px;line-height:1.9;color:#4a2f14}
 #origNotice .btns{display:flex;gap:12px;justify-content:center}
 #origNotice button{font-family:inherit;font-size:18px;font-weight:800;border-radius:12px;padding:10px 34px;cursor:pointer;border:2px solid #b8860b}
 #origNotice .ok{background:#b8860b;color:#fff}
@@ -327,7 +330,11 @@ document.querySelectorAll('.icon-btn, .start').forEach(function(el){
 <div id="origNotice" role="alertdialog" aria-modal="true" aria-label="تنويه">
   <div class="box">
     <div class="icon">⚠️</div>
-    <p>الأخطاء في هذا الملف نعتذر عن وجودها، لكن الملف موجود بهذه الصورة على الإنترنت.</p>
+    <p>توجد بعض الأخطاء في هذا الملف، نعتذر عن وجودها، لكن الملف موجود بهذه الصورة على الإنترنت.</p>
+    <div class="details" id="origNoticeDetails">
+      <h4>الأخطاء المعروفة في هذا الملف:</h4>
+      <ul id="origNoticeList"></ul>
+    </div>
     <div class="btns">
       <button type="button" class="ok" id="origNoticeOk">موافق</button>
       <button type="button" class="cancel" id="origNoticeCancel">إلغاء</button>
@@ -337,15 +344,94 @@ document.querySelectorAll('.icon-btn, .start').forEach(function(el){
 <script>
 (function(){
   if(window.__origNoticeBound) return; window.__origNoticeBound=true;
+  var ERRORS={
+    "riyadh-original.pdf":[
+      "سؤال «٩ × ٢»: الخيار (أ) مطبوع «١» والصواب «١٨».",
+      "سؤال تقريب ٢٨٦: الخياران (أ) و(ج) مكرران «٢٨٠»، والإجابة الصحيحة ٣٠٠."
+    ],
+    "grade4-original.pdf":[
+      "السؤال ١-٣: أحد الخيارات خاطئ، والإجابة الصحيحة ٢٧٠٧٠٠.",
+      "السؤال ١-٤: إجابتان صحيحتان (أ) و(ب).",
+      "السؤال ٢-٥: مفتاح الإجابة خاطئ؛ العبارة خاطئة لأن الصحيح الجمع (+) لا الطرح."
+    ],
+    "grade4-tabuk-original.pdf":[
+      "السؤال ٣١: مفتاح الإجابة خاطئ؛ ١٠٤ + ١٦ = ١٢٠ لا ١٢٤.",
+      "السؤال ٣٣: مفتاح الإجابة خاطئ؛ الرحلة المفضلة جدة لا الرياض."
+    ],
+    "grade4-sharqia-original.pdf":[
+      "السؤال ٢-١: صياغة السؤال معيبة، واعتُمد مفتاح الورقة (أ) ٢.",
+      "السؤال ٢-٥: الإجابة الصحيحة (ب) ٣٠ لا (ج) ١٠."
+    ],
+    "grade4-solved-original.pdf":[
+      "السؤال ١-١٨: التقدير الصحيح ≈ ١٣٠.",
+      "السؤال ١-١٩: خياران مكرران «١٢٠٠ مكافأة»، والإجابة المعتمدة (أ) ١٥٠٠.",
+      "السؤال ١-٢٠: خطأ طباعة (كوب/ملعقة)، والعدد ٣٦ صحيح.",
+      "السؤال ٢-٤: الإجابة الصحيحة ١٨٤٥.",
+      "السؤال ٣-١: الإجابة الصحيحة ٩٥٩٦."
+    ],
+    "grade5-taif-original.pdf":[
+      "السؤال ١-٢: الخياران (أ) و(ج) مكرران ٥٫٠١٤ وكلاهما صحيح.",
+      "السؤال ١-٩: الخياران (أ) و(ب) مكرران ٠٫٠٥ وكلاهما صحيح.",
+      "السؤال ١-١٣: التقدير الصحيح (ج) ٣٠.",
+      "السؤال ١-٣٥: سعرا الدراجة والخوذة مكتوبان بخط اليد (٢١٥ و٧٢)."
+    ],
+    "grade5-baha-original.pdf":[
+      "السؤال ١-٨: إجابتان صحيحتان (ج) و(د).",
+      "زمن الاختبار غير مقروء في الورقة."
+    ],
+    "grade5-taif2-original.pdf":[
+      "السؤال ١-٤: قيمة «سالم» في الورقة لا تطابق الخيارات؛ اعتُمدت ٣٧٫٩ ليكون الفرق ٧٫٠."
+    ],
+    "lughati-g3-sharqia-original.pdf":[
+      "«عادنا مسرورتين» خطأ مطبعي، والصواب «عُدنا مسرورتين».",
+      "سؤال الإملاء بلا نص مرفق في الورقة."
+    ],
+    "lughati-g3-baha-original.pdf":[
+      "سؤال اسم الفاعل: «كاتب» و«طالبة» كلاهما اسم فاعل، فيُقبل الاثنان.",
+      "سؤال الإملاء بلا نص مرفق في الورقة."
+    ],
+    "lughati-g3-north-original.pdf":[
+      "جدول في سؤال التعبير مرقّم ١ و٣ (خطأ ترقيم في الورقة)."
+    ],
+    "lughati-g4-makkah-original.pdf":[
+      "سؤال الهمزة المتطرفة: «جريء» و«مفاجئ» كلاهما همزة على ياء، فيُقبل الاثنان.",
+      "سؤال حذف الألف من وسط الكلمة: لا خيار واضحًا فيه، واعتُمدت «الآيات».",
+      "صورة البسملة بخط الثلث لا النسخ."
+    ],
+    "lughati-g4-baha-original.pdf":[
+      "نموذج الإجابة يضع خطًا تحت «يبدأ» ككلمة خاطئة وهي صحيحة إملائيًا؛ اعتُمد مفتاح الورقة.",
+      "سؤال ترتيب الجملة له ترتيبان صحيحان."
+    ],
+    "lughati-g4-qassim-original.pdf":[
+      "الملف ناقص: الصفحة السادسة (الأخيرة) مفقودة، والورقة تنتهي بـ«يتبع»."
+    ],
+    "lughati-g4-riyadh-original.pdf":[
+      "الملف ناقص: الصفحة الأولى (الترويسة والنص القرائي) مفقودة."
+    ],
+    "lughati-g6-ahsa-original.pdf":[
+      "ترقيم أسئلة الإملاء يقفز من ٣ إلى ٥ (لا يوجد سؤال ٤).",
+      "جملة «و........ الوليد» ناقصة اسم «خالد» في الورقة."
+    ]
+  };
   var modal=document.getElementById('origNotice');
   var okBtn=document.getElementById('origNoticeOk');
   var cancelBtn=document.getElementById('origNoticeCancel');
+  var details=document.getElementById('origNoticeDetails');
+  var list=document.getElementById('origNoticeList');
   var pending=null;
   document.addEventListener('click',function(e){
     var a=e.target.closest?e.target.closest('a[href$="-original.pdf"]'):null;
     if(!a||a.hasAttribute('data-orig-ok')) return;
     e.preventDefault();
     pending=a.getAttribute('href');
+    var errs=ERRORS[pending.split('/').pop()];
+    if(errs&&errs.length){
+      list.innerHTML=errs.map(function(t){return '<li>'+t+'</li>';}).join('');
+      details.style.display='block';
+    }else{
+      list.innerHTML='';
+      details.style.display='none';
+    }
     modal.classList.add('open');
     okBtn.focus();
   });
