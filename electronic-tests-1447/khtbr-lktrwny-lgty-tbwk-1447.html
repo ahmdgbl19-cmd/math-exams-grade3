@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>اختبار إلكتروني لغتي – تبوك 1447</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9f1ee; --paper:#ffffff; --ink:#17312b; --muted:#5b7269;
+    --teal:#0b6e5d; --deep:#083f36; --soft:#e4f1ec; --border:#cfdfd8;
+    --gold:#b45309; --gold-soft:#fdf0dd;
+    --ok:#067647; --ok-soft:#e3f4ea; --bad:#b42318; --bad-soft:#fdecea;
+    --input:#fbfdfc; --shadow:0 2px 14px rgba(8,63,54,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c1613; --paper:#16211d; --ink:#e9f2ee; --muted:#a7bcb2;
+      --teal:#35c2a2; --deep:#0e2a24; --soft:#1d2f29; --border:#2b3f37;
+      --gold:#f0b269; --gold-soft:#33270f;
+      --ok:#4ade9e; --ok-soft:#123527; --bad:#ff9d94; --bad-soft:#3d1a16;
+      --input:#101a16; --shadow:0 2px 14px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"IBM Plex Sans Arabic", system-ui, sans-serif;
+    font-size:17px; line-height:1.85;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  h1,h2,h3{font-family:"Cairo","IBM Plex Sans Arabic",sans-serif; line-height:1.5; margin:0}
+  .wrap{max-width:880px; margin:0 auto; padding:14px 14px 48px}
+
+  /* exam info */
+  .info{background:var(--paper); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow); overflow:hidden}
+  .info-head{background:var(--deep); color:#eaf6f1; padding:16px 20px 12px; text-align:center}
+  .info-head .org{font-size:.92rem; opacity:.88}
+  .info-head h1{font-size:1.28rem; font-weight:800; margin-top:2px}
+  .info-grid{display:grid; grid-template-columns:repeat(3,1fr); }
+  .info-grid div{padding:9px 12px; text-align:center; border-top:1px solid var(--border); border-inline-start:1px solid var(--border)}
+  .info-grid div:nth-child(3n+1){border-inline-start:none}
+  .info-grid .k{display:block; font-size:.82rem; color:var(--muted); line-height:1.4}
+  .info-grid .v{font-weight:700; font-family:"Cairo",sans-serif}
+  .name-row{display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:14px 16px; background:var(--soft); border-top:1px solid var(--border)}
+  .name-row label{font-weight:700; font-family:"Cairo",sans-serif}
+  .name-row input{flex:1 1 220px; font:inherit; padding:9px 14px; border:1.5px solid var(--border); border-radius:10px; background:var(--input); color:var(--ink); min-height:48px}
+  .name-row input:focus{outline:2px solid var(--teal); outline-offset:1px}
+  .howto{padding:10px 16px 14px; font-size:.95rem; color:var(--muted); border-top:1px dashed var(--border)}
+  .howto b{color:var(--ink)}
+
+  /* sticky progress */
+  .sticky{
+    position:sticky; top:0; z-index:20; margin:14px -14px 0; padding:10px 14px;
+    background:var(--paper); border-block:1px solid var(--border);
+    box-shadow:0 4px 14px rgba(8,63,54,.10);
+  }
+  .sticky-row{display:flex; align-items:center; gap:12px}
+  .prog-text{font-weight:700; font-family:"Cairo",sans-serif; font-size:.95rem; white-space:nowrap}
+  .bar{flex:1; height:12px; border-radius:99px; background:var(--soft); border:1px solid var(--border); overflow:hidden}
+  .bar i{display:block; height:100%; width:0; background:var(--teal); border-radius:99px; transition:width .3s}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:9px}
+  .chips a{
+    text-decoration:none; color:var(--deep); background:var(--soft); border:1px solid var(--border);
+    padding:5px 14px; border-radius:99px; font-size:.9rem; font-weight:600; min-height:36px;
+    display:inline-flex; align-items:center;
+  }
+  @media (prefers-color-scheme: dark){ .chips a{color:var(--ink)} }
+  .btn{
+    font:inherit; font-family:"Cairo",sans-serif; font-weight:800; cursor:pointer;
+    border-radius:12px; border:1.5px solid var(--teal); padding:10px 22px; min-height:48px;
+    background:var(--teal); color:#fff;
+  }
+  .btn.ghost{background:transparent; color:var(--teal)}
+  .btn.small{padding:6px 16px; min-height:40px; font-size:.95rem}
+  .btn:disabled{opacity:.55; cursor:default}
+
+  /* sections */
+  section.exam{margin-top:26px; scroll-margin-top:118px}
+  .sec-head{
+    display:flex; flex-wrap:wrap; align-items:center; gap:10px;
+    background:var(--deep); color:#eaf6f1; border-radius:14px; padding:12px 18px;
+  }
+  .sec-head h2{font-size:1.2rem; font-weight:800; flex:1}
+  .marks-badge{background:var(--gold-soft); color:var(--gold); font-family:"Cairo",sans-serif; font-weight:800;
+    border-radius:99px; padding:2px 14px; font-size:.92rem; white-space:nowrap}
+  .sub-head{
+    display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:20px;
+    border-bottom:2.5px solid var(--teal); padding-bottom:5px;
+  }
+  .sub-head h3{font-size:1.08rem; font-weight:800; flex:1; color:var(--deep)}
+  @media (prefers-color-scheme: dark){ .sub-head h3{color:var(--teal)} }
+  .ins{font-weight:700; font-family:"Cairo",sans-serif; margin:18px 2px 4px; color:var(--deep)}
+  @media (prefers-color-scheme: dark){ .ins{color:var(--ink)} }
+
+  .passage{
+    background:var(--paper); border:1px solid var(--border); border-inline-start:5px solid var(--gold);
+    border-radius:14px; padding:16px 20px 8px; margin-top:14px; box-shadow:var(--shadow);
+    font-size:1.06rem; text-align:justify;
+  }
+  .passage h3{font-size:1.02rem; color:var(--gold); margin-bottom:6px}
+  .passage p{margin:0 0 12px}
+
+  .item{background:var(--paper); border:1px solid var(--border); border-radius:14px; padding:14px 16px 16px; margin-top:12px; box-shadow:var(--shadow)}
+  .item.answered{border-color:var(--teal)}
+  .q-head{display:flex; gap:10px; align-items:flex-start}
+  .q-label{flex:1; font-weight:600}
+  .q-label u{text-underline-offset:5px; text-decoration-thickness:1.5px}
+  .q-marks{flex:none; font-size:.82rem; font-weight:700; color:var(--gold); background:var(--gold-soft);
+    border-radius:99px; padding:1px 11px; margin-top:4px; white-space:nowrap}
+  .options{display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:12px}
+  .options.tf{grid-template-columns:1fr 1fr; max-width:420px}
+  label.opt{
+    display:flex; align-items:center; gap:9px; cursor:pointer;
+    border:1.5px solid var(--border); border-radius:11px; padding:9px 13px; min-height:52px;
+    background:var(--input); line-height:1.6;
+  }
+  label.opt:hover{border-color:var(--teal)}
+  label.opt input{width:20px; height:20px; flex:none; accent-color:var(--teal); margin:0}
+  label.opt .ltr{flex:none; width:28px; height:28px; border-radius:50%; background:var(--soft); color:var(--deep);
+    display:grid; place-items:center; font-family:"Cairo",sans-serif; font-weight:800; font-size:.9rem}
+  @media (prefers-color-scheme: dark){ label.opt .ltr{color:var(--teal)} }
+  label.opt.sel{border-color:var(--teal); background:var(--soft)}
+  label.opt.correct{border-color:var(--ok); background:var(--ok-soft)}
+  label.opt.wrong{border-color:var(--bad); background:var(--bad-soft)}
+  textarea, input.short{
+    width:100%; margin-top:11px; font:inherit; color:var(--ink);
+    border:1.5px solid var(--border); border-radius:11px; background:var(--input);
+    padding:10px 14px; min-height:52px;
+  }
+  textarea{min-height:84px; resize:vertical; line-height:1.8}
+  textarea:focus, input.short:focus{outline:2px solid var(--teal); outline-offset:1px}
+  textarea:disabled, input.short:disabled{opacity:.85}
+  .dict{margin-top:10px; font-size:1.05rem; line-height:2.5}
+  .dict input{
+    font:inherit; width:118px; max-width:42vw; text-align:center; color:var(--ink);
+    border:none; border-bottom:2px dotted var(--teal); background:var(--soft);
+    border-radius:8px 8px 0 0; padding:2px 6px; min-height:44px;
+  }
+  .dict input:focus{outline:2px solid var(--teal)}
+  .hand-sentence{
+    text-align:center; font-size:1.55rem; font-weight:700; font-family:"Cairo",sans-serif;
+    background:var(--soft); border-radius:12px; padding:14px 10px; margin-top:12px;
+  }
+  .hand-note{color:var(--muted); font-size:.95rem; margin-top:8px}
+  .toggle{margin-top:10px}
+  .toggle[aria-pressed="true"]{background:var(--ok); border-color:var(--ok); color:#fff}
+
+  /* instant feedback */
+  .item.is-correct{border-color:var(--ok); box-shadow:0 0 0 2px var(--ok-soft)}
+  .item.is-wrong{border-color:var(--bad); box-shadow:0 0 0 2px var(--bad-soft)}
+  input.short.is-correct, textarea.is-correct{border-color:var(--ok); background:var(--ok-soft)}
+  input.short.is-wrong, textarea.is-wrong{border-color:var(--bad); background:var(--bad-soft)}
+  .instant{display:none; margin-top:12px}
+  .instant.show{display:block}
+  body.submitted .instant, body.submitted .model-zone{display:none}
+  .answer-card{border-radius:11px; padding:10px 14px; font-weight:600}
+  .answer-card.ok{background:var(--ok-soft); border:1.5px solid var(--ok); color:var(--ink)}
+  .answer-card.bad{background:var(--bad-soft); border:1.5px solid var(--bad); color:var(--ink)}
+  .answer-card b{font-family:"Cairo",sans-serif}
+  .answer-card.ok b{color:var(--ok)} .answer-card.bad b{color:var(--bad)}
+  .answer-card .retry-note{display:block; font-size:.88rem; color:var(--muted); font-weight:500; margin-top:3px}
+  .check-row{display:flex; gap:9px; align-items:stretch}
+  .check-row input.short{flex:1}
+  .check-row .btn{margin-top:11px; flex:none}
+  .reveal-row{margin-top:12px}
+  .model-zone{display:none; margin-top:12px}
+  .model-zone.show{display:block}
+  .score-pill{flex:none; font-family:"Cairo",sans-serif; font-weight:800; font-size:.92rem;
+    background:var(--gold-soft); color:var(--gold); border:1px solid var(--border);
+    border-radius:99px; padding:4px 13px; white-space:nowrap}
+
+  /* review */
+  .review{display:none; margin-top:13px; border-top:1px dashed var(--border); padding-top:11px}
+  body.submitted .review{display:block}
+  .verdict{font-family:"Cairo",sans-serif; font-weight:800}
+  .verdict.ok{color:var(--ok)} .verdict.bad{color:var(--bad)} .verdict.none{color:var(--gold)}
+  .model{background:var(--ok-soft); border:1px solid var(--border); border-radius:11px; padding:9px 14px; margin-top:8px}
+  .model b{color:var(--ok)}
+  .self-grade{margin-top:11px}
+  .self-grade .sg-label{font-weight:700; font-family:"Cairo",sans-serif; font-size:.95rem}
+  .sg-btns{display:flex; flex-wrap:wrap; gap:8px; margin-top:7px}
+  .sg-btns button{
+    font:inherit; font-family:"Cairo",sans-serif; font-weight:700; cursor:pointer;
+    min-width:52px; min-height:44px; padding:6px 12px; border-radius:10px;
+    border:1.5px solid var(--border); background:var(--input); color:var(--ink);
+  }
+  .sg-btns button.sel{background:var(--teal); border-color:var(--teal); color:#fff}
+
+  /* result */
+  #result{display:none; margin-top:26px; background:var(--paper); border:2px solid var(--teal);
+    border-radius:16px; box-shadow:var(--shadow); overflow:hidden; scroll-margin-top:118px}
+  body.submitted #result{display:block}
+  .result-head{background:var(--deep); color:#eaf6f1; padding:16px 20px; text-align:center}
+  .result-head h2{font-size:1.25rem; font-weight:800}
+  .big-score{font-family:"Cairo",sans-serif; font-size:2.5rem; font-weight:800; line-height:1.3}
+  .big-score small{font-size:1.15rem; opacity:.85}
+  .pending-note{font-size:.95rem; opacity:.92}
+  table.breakdown{width:100%; border-collapse:collapse; font-size:1rem}
+  table.breakdown td{padding:9px 16px; border-top:1px solid var(--border)}
+  table.breakdown td:last-child{text-align:left; font-family:"Cairo",sans-serif; font-weight:800; white-space:nowrap}
+  table.breakdown tr.sub td:first-child{padding-inline-start:34px; color:var(--muted)}
+  table.breakdown tr.total td{background:var(--soft); font-weight:800}
+  .result-actions{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; padding:16px}
+  .submit-zone{text-align:center; margin-top:34px}
+  .submit-zone .btn{font-size:1.12rem; padding:13px 42px; border-radius:14px}
+  .submit-zone p{color:var(--muted); font-size:.94rem}
+  body.submitted .submit-zone{display:none}
+
+  /* confirm dialog */
+  .overlay{display:none; position:fixed; inset:0; z-index:50; background:rgba(4,26,21,.55);
+    align-items:center; justify-content:center; padding:18px}
+  .overlay.open{display:flex}
+  .dialog{background:var(--paper); color:var(--ink); border-radius:16px; max-width:440px; width:100%;
+    padding:22px; box-shadow:var(--shadow)}
+  .dialog h3{font-size:1.12rem; font-weight:800; margin-bottom:8px}
+  .dialog .row{display:flex; flex-wrap:wrap; gap:10px; margin-top:16px}
+  .dialog .row .btn{flex:1}
+  footer{text-align:center; color:var(--muted); margin-top:38px; font-size:.95rem}
+
+  @media (max-width:640px){
+    body{font-size:16px}
+    .options{grid-template-columns:1fr}
+    .info-grid{grid-template-columns:repeat(2,1fr)}
+    .info-grid div{border-inline-start:none}
+    .info-grid div:nth-child(even){border-inline-start:1px solid var(--border)}
+    .passage{text-align:right; padding:14px 15px 6px}
+    .prog-text{font-size:.86rem}
+    .sticky .btn.small{padding:6px 12px}
+    .chips{flex-wrap:nowrap}
+    .chips a{flex:1; justify-content:center; text-align:center; padding:5px 4px; font-size:.78rem; line-height:1.45}
+    section.exam, #result{scroll-margin-top:150px}
+  }
+  @media print{
+    .sticky,.submit-zone,.chips,.result-actions{display:none !important}
+    body{background:#fff}
+    .item,.info,.passage{box-shadow:none}
+  }
+</style>
+</head>
+<body><a href="index.html" style="position:fixed;top:12px;inset-inline-start:12px;z-index:99999;background:#1d4ed8;color:#fff;padding:10px 18px;border-radius:999px;font-family:inherit;font-size:16px;font-weight:700;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)">🏠 الرئيسية</a>
+<div class="wrap">
+
+  <div class="info">
+    <div class="info-head">
+      <div class="org">المملكة العربية السعودية – وزارة التعليم – الإدارة العامة للتعليم بمنطقة تبوك – الاختبارات المركزية</div>
+      <h1>أسئلة اختبار نهاية الفترة الدراسية الأولى (الدور الأول) للعام ١٤٤٧هـ</h1>
+    </div>
+    <div class="info-grid">
+      <div><span class="k">المادة</span><span class="v">لغتي الجميلة</span></div>
+      <div><span class="k">الصف</span><span class="v">السادس</span></div>
+      <div><span class="k">الدرجة الكلية</span><span class="v">٤٠</span></div>
+      <div><span class="k">الزمن</span><span class="v">ساعتان ونصف</span></div>
+      <div><span class="k">التاريخ</span><span class="v">١٧ / ٧ / ١٤٤٧هـ</span></div>
+      <div><span class="k">عدد الصفحات</span><span class="v">٤</span></div>
+    </div>
+    <div class="name-row">
+      <label for="studentName">اسم الطالب/ـة:</label>
+      <input id="studentName" type="text" autocomplete="name" placeholder="اكتب اسمك هنا" />
+    </div>
+    <div class="howto">
+      التصحيح <b>فوري أولًا بأول</b>: كل إجابة تختارها أو تكتبها تتلوّن <b>بالأخضر</b> إن صحّت و<b>بالأحمر</b> إن أخطأت،
+      وتظهر عند الخطأ بطاقة فيها <b>الجواب الصحيح</b>. الدرجة تُحسب من <b>أول محاولة</b> لكل فقرة وتتحدث مباشرة في الأعلى،
+      وإعادة المحاولة للتعلم لا تغيّرها. الأسئلة المقالية اضغط فيها «عرض الإجابة النموذجية» وقارن وامنح نفسك درجتها.
+      سؤال الخط يُكتب على <b>ورقة خارجية</b>، وفي النهاية اضغط <b>«تسليم الاختبار»</b>.
+    </div>
+  </div>
+
+  <div class="sticky" id="stickyBar">
+    <div class="sticky-row">
+      <span class="prog-text" id="progText">أجبت عن ٠ من ٠</span>
+      <div class="bar" role="progressbar" aria-label="تقدم الإجابة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progBar"><i id="progFill"></i></div>
+      <span class="score-pill" id="liveScore">الدرجة: ٠ / ٤٠</span>
+      <button type="button" class="btn small" id="submitTop">تسليم</button>
+    </div>
+    <nav class="chips" aria-label="أقسام الاختبار">
+      <a href="#s1">الأول: الفهم القرائي (١٣)</a>
+      <a href="#s2">الثاني: الدروس اللغوية (١٦)</a>
+      <a href="#s3">الثالث: المهارات الكتابية (١١)</a>
+    </nav>
+  </div>
+
+  <div id="result" aria-live="polite">
+    <div class="result-head">
+      <h2 id="resultTitle">نتيجتك</h2>
+      <div class="big-score"><span id="totalScore">٠</span> <small>من ٤٠</small></div>
+      <div class="pending-note" id="pendingNote"></div>
+    </div>
+    <table class="breakdown" id="breakdown"></table>
+    <div class="result-actions">
+      <a class="btn ghost" href="#s1" style="text-decoration:none; display:inline-flex; align-items:center">مراجعة الإجابات</a>
+      <button type="button" class="btn" id="resetBtn">إعادة الاختبار</button>
+    </div>
+  </div>
+
+  <main id="exam"></main>
+
+  <div class="submit-zone">
+    <button type="button" class="btn" id="submitBtn">تسليم الاختبار</button>
+    <p>بعد التسليم تظهر نتيجتك النهائية ومراجعة جميع إجاباتك.</p>
+  </div>
+
+  <footer>وفقك الله وألهمك الصواب — انتهت الأسئلة</footer>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+  <div class="dialog">
+    <h3 id="dlgTitle">هل أنت متأكد من التسليم؟</h3>
+    <div id="dlgBody"></div>
+    <div class="row">
+      <button type="button" class="btn ghost" id="dlgCancel">أكمل الإجابة</button>
+      <button type="button" class="btn" id="dlgConfirm">سلِّم على أي حال</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var LETTERS = ['أ','ب','ج','د'];
+function toAr(n){
+  var s = String(n).replace(/\.5/g,'٫٥').replace(/\./g,'٫');
+  return s.replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+}
+
+var EXAM = [
+{ id:'s1', title:'السؤال الأول: الفهم القرائي', marks:13, blocks:[
+  {t:'passage', title:'اقرأ النص التالي قراءة متأنية:', paras:[
+    'سَطَّرَ طلبةُ المملكة إنجازًا علميًّا عالميًّا لافتًا، حيث كشفت وزارة التعليم ومؤسسة الملك عبد العزيز ورجاله للموهبة والإبداع «موهبة» عن أسماء ٤٠ مبدعًا ومبدعة سيمثّلون السعودية في المعرض الدولي للعلوم والهندسة «آيسف ٢٠٢٥»، والذي يُعد أكبر محفل علمي عالمي للطلاب في مجالات العلوم والهندسة. وجاء اختيار الطلبة المبدعين المؤهلين بناءً على مخرجات معرض إبداع للعلوم والهندسة «إبداع ٢٠٢٥»، حيث تأهلت نخبة من العقول اللامعة التي أثبتت تميزها، وتشارك السعودية منذ عام ٢٠٠٧ بشكل سنوي في معرض آيسف، وتمتلك في رصيدها من جوائز المعرض ١٦٠ جائزة، منها ١١٠ جوائز كبرى، و٥٠ جائزة خاصة.',
+    'ويُعد معرض آيسف أكبر منصة علمية للمنافسة في مجال المشاريع البحثية والابتكارية لطلاب المرحلة ما قبل الجامعة، إذ يجمع سنويًّا أكثر من ١٦٠٠ طالب من أكثر من ٧٠ دولة.',
+    'وقد أعلنت الجهة المنظمة للمعرض في أواخر العام الماضي عن زيادة عدد مشاريع منتخب المملكة العربية السعودية المشاركة في معرض عام ٢٠٢٥ إلى ٤٠ مشروعًا بدلًا من ٣٥؛ وذلك لارتفاع أعداد المسجلين في الأولمبياد الوطني للإبداع العلمي على المستوى المحلي، وارتفاع عدد المشاركين، إضافةً إلى جودة المشاريع السعودية المقدَّمة في المعارض الدولية.',
+    'ويعكس هذا الإعلان الجهودَ المشتركة بين وزارة التعليم و«موهبة»، والتي تسعى إلى اكتشاف ورعاية وتطوير قدرات الطلاب الموهوبين، وتوفير البيئة المناسبة لهم للابتكار والإبداع؛ بهدف تمكينهم من تحقيق الريادة العلمية ورفع اسم المملكة عاليًا، ولتعلن للعالم رسالة مفادها: «أنا سعودي؛ إذن أنا موجود بفكرٍ لا يُستنسخ».'
+  ]},
+  {t:'ins', text:'(أ) أجب عن الأسئلة الآتية حسب فهمك للنص:'},
+  {t:'item', id:'1a1', kind:'short', max:1, label:'١- ما مرادف كلمة «نخبة»؟',
+   model:'صفوة مختارة متميزة (الخيرة من الناس). تُقبل أي إجابة تؤدي هذا المعنى.'},
+  {t:'item', id:'1a2', kind:'short', max:1, label:'٢- هات ضد كلمة «جودة».',
+   model:'رداءة (أو: سوء).'},
+  {t:'item', id:'1a3', kind:'essay', max:2,
+   label:'٣- أعلنت الجهة المنظمة للمعرض عن زيادة عدد مشاريع المملكة العربية السعودية المشاركة في معرض ٢٠٢٥ إلى ٤٠ مشروعًا. اذكر السبب في ذلك. (يكتفي بذكر سببين)',
+   model:'يُذكر سببان مما يأتي: ارتفاع أعداد المسجلين في الأولمبياد الوطني للإبداع العلمي على المستوى المحلي، وارتفاع عدد المشاركين، وجودة المشاريع السعودية المقدَّمة في المعارض الدولية. (درجة لكل سبب صحيح)'},
+  {t:'ins', text:'(ب) اختر الإجابة الصحيحة فيما يلي:'},
+  {t:'item', id:'1b1', kind:'mcq', max:1, answer:0,
+   label:'١- يختص معرض آيسف بطلبة المرحلة ............',
+   options:['ما قبل الجامعة','أثناء الجامعة','ما بعد الجامعة','المتوسطة']},
+  {t:'item', id:'1b2', kind:'mcq', max:1, answer:1,
+   label:'٢- كل المعلومات التالية وردت في النص <u>عدا</u>:',
+   options:['حقق السعوديون ١٦٠ جائزة في آيسف.','ذُكر أسماء المشاركين في نسخة ٢٠٢٥ بالتفصيل.','آيسف يجمع طلابًا من أكثر من سبعين دولة.','تشارك السعودية في معرض آيسف بشكل سنوي.']},
+  {t:'item', id:'1b3', kind:'mcq', max:1, answer:3,
+   label:'٣- يتم اختيار الطلاب المشاركين المؤهلين للمشاركة الخارجية بناءً على نتائج معرض ............',
+   options:['آيسف','الكتاب','موهبة','إبداع']},
+  {t:'item', id:'1b4', kind:'mcq', max:1, answer:0,
+   label:'٤- تشارك المملكة في معرض آيسف منذ عام ............',
+   options:['٢٠٠٧','٢٠٠٨','٢٠٢٠','٢٠٢٥']},
+  {t:'item', id:'1b5', kind:'mcq', max:1, answer:2,
+   label:'٥- وردت كلمة <u>اللامعة</u> في الجمل الآتية بنفس المعنى الذي ورد في النص وهو (الذكي المتميز فكريًّا)، <u>عدا</u> جملة واحدة استخدمت فيها كلمة <u>لامعة</u> بمعنى (مضيئة)، وهي:',
+   options:['كُرِّم العلماء اللامعون تقديرًا لهم.','ظهرت أسماء لامعة في عالم الإبداع.','سطعت النجوم اللامعة في الليل المظلم.','مُنحت جائزة التفوق لمعلّمة لامعة بعطائها.']},
+  {t:'item', id:'1b6', kind:'mcq', max:1, answer:3,
+   label:'٦- (رفع اسم الوطن عاليًا) توحي هذه العبارة بما استشعره القائمون والمشاركون في هذا المشروع من واجب ............',
+   options:['ديني','أسري','اجتماعي','وطني']},
+  {t:'item', id:'1c', kind:'essay', max:1,
+   label:'(ج) تناقلت وسائل التواصل الاجتماعي ومحطات الإعلام صورًا ومشاهدًا لطلابنا السعوديين حال فوزهم، وإعلان مراكزهم. <u>صِفْ مشاعرك وأنت ترى هذه المشاهد.</u>',
+   model:'نموذج مقبول: أشعر بالفخر والاعتزاز والسعادة الغامرة وأنا أرى أبناء وطني يرفعون اسم المملكة عاليًا، ويزداد طموحي لأن أكون مثلهم. تُقبل أي إجابة تعبّر بصدق عن المشاعر.'},
+  {t:'item', id:'1d', kind:'short', max:1, label:'(د) اقترح عنوانًا مناسبًا للنص.',
+   model:'نموذج مقبول: «طلبة المملكة يسطّرون إنجازًا علميًّا عالميًّا» أو «السعودية تتألق في آيسف ٢٠٢٥». يُقبل أي عنوان مناسب يعكس فكرة النص.'},
+  {t:'item', id:'1e', kind:'essay', max:1,
+   label:'(هـ) ادعم المشاركين من أبناء وطنك في المسابقات الدولية بعبارة تحفيزية من إنشائك.',
+   model:'نموذج مقبول: «أنتم فخر الوطن وأمله، واصلوا الإبداع والتميز، فالمملكة تثق بكم وتنتظر منكم رفع رايتها عاليًا». تُقبل أي عبارة تحفيزية من إنشائك.'}
+]},
+{ id:'s2', title:'السؤال الثاني: الدروس اللغوية', marks:16, blocks:[
+  {t:'sub', id:'s2a', title:'أولًا: الوظيفة النحوية', marks:7},
+  {t:'ins', text:'(أ) اختر الإجابة الصحيحة فيما يأتي:'},
+  {t:'item', id:'2a1', kind:'mcq', max:1, answer:0,
+   label:'١- كان – الرسول صلى الله عليه وسلم – أحسن الناس أخلاقا. اسم كان ............ وخبرها ............',
+   options:['الرسول، أحسن','أحسن، أخلاقا','الناس، أخلاقا','أحسن، الناس']},
+  {t:'item', id:'2a2', kind:'mcq', max:1, answer:2,
+   label:'٢- الجملة التي بدأت بحرف ناسخ هي:',
+   options:['في الرياضة فائدة.','هل بدأ الاختبار؟','ليت النجوم تدنو.','يا داعيًا للخير أقبل.']},
+  {t:'ins', text:'(ب) أجب حسب المطلوب بين القوسين:'},
+  {t:'item', id:'2b1', kind:'short', max:1,
+   label:'١- ............ الحلم السعودي واقعًا. {ضع فعلًا ناسخًا يفيد التحول}',
+   model:'صار الحلم السعودي واقعًا. («صار» فعل ناسخ يفيد التحول)'},
+  {t:'item', id:'2b2', kind:'short', max:1,
+   label:'٢- السعوديون بارعون في علوم مختلفة. {أدخل الحرف الناسخ (إنّ) على الجملة، وأعد كتابة الجملة بشكل صحيح}',
+   model:'إنّ السعوديين بارعون في علوم مختلفة. (اسم إنّ منصوب وعلامة نصبه الياء لأنه جمع مذكر سالم)'},
+  {t:'item', id:'2b3', kind:'essay', max:1,
+   label:'٣- لعلّ المكتبات مزدحمة. تُعرب (المكتبات) اسم لعلّ منصوب وعلامة نصبه <u>الفتحة</u>. {صوّب الخطأ فيما تحته خط}',
+   model:'الصواب: الكسرة نيابة عن الفتحة؛ لأن «المكتبات» جمع مؤنث سالم، وجمع المؤنث السالم يُنصب بالكسرة نيابة عن الفتحة.'},
+  {t:'ins', text:'(ج) شارك في إعراب ما تحته خط فيما يأتي:'},
+  {t:'item', id:'2c1', kind:'essay', max:1,
+   label:'١- <u>كأنّ الورقتين</u> جناحان.<br>كأنّ: ............ ناسخ.<br>الورقتين: ............ كأنّ منصوب وعلامة نصبه ............ لأنه ............',
+   model:'كأنّ: حرف ناسخ (يفيد التشبيه). الورقتين: اسم كأنّ منصوب وعلامة نصبه الياء لأنه مثنى.'},
+  {t:'item', id:'2c2', kind:'essay', max:1,
+   label:'٢- <u>ليس</u> الغش <u>مقبولا</u>.<br>ليس: ............ ............ ناسخ مبني على الفتح.<br>مقبولا: ............ ليس منصوب وعلامة نصبه ............ الظاهرة على آخره.',
+   model:'ليس: فعل ماضٍ ناسخ مبني على الفتح. مقبولًا: خبر ليس منصوب وعلامة نصبه الفتحة الظاهرة على آخره.'},
+  {t:'sub', id:'s2b', title:'ثانيًا: الصنف اللغوي', marks:6},
+  {t:'ins', text:'(أ) أجب حسب المطلوب بين القوسين فيما يأتي:'},
+  {t:'item', id:'2d1', kind:'essay', max:1,
+   label:'١- ▲ <u>كافل</u> اليتيم <u>موعود</u> بالجنة. {حدّد نوع الاسم المشتق}<br>كافل: ............ &nbsp;&nbsp; موعود: ............',
+   model:'كافل: اسم فاعل. موعود: اسم مفعول.'},
+  {t:'item', id:'2d2', kind:'essay', max:1,
+   label:'٢- ▲ قطع المزارع الأشجار <u>بالفأس</u>. &nbsp; ▲ يستعمل الطبيب <u>المشرط</u> في العمليات الجراحية. {ميّز بين نوعي اسم الآلة من حيث الاشتقاق والجمود فيما تحته خط}<br>فأس: ............ &nbsp;&nbsp; مشرط: ............',
+   model:'فأس: اسم آلة جامد (غير مشتق). مشرط: اسم آلة مشتق (على وزن مِفْعَل).'},
+  {t:'item', id:'2d3', kind:'essay', max:1,
+   label:'٣- <u>باذل</u> الخير <u>محمود</u> فعله. {زن ما تحته خط فيما سبق}<br>باذل: ............ &nbsp;&nbsp; محمود: ............',
+   model:'باذل على وزن: فاعل. محمود على وزن: مفعول.'},
+  {t:'item', id:'2d4', kind:'essay', max:2,
+   label:'٤- <u>عامل</u> الناس كما تحب أن يعاملوك. (عامل) وردت في الجملة السابقة <u>اسم فاعل</u>. {أصدر حكمًا على صحة العبارة التي تحتها خط، مع التعليل}',
+   model:'العبارة غير صحيحة؛ لأن «عامل» في الجملة فعل أمر (عاملِ الناسَ...)، وليست اسم فاعل، واسم الفاعل من «عامل» هو «مُعامِل». (درجة للحكم ودرجة للتعليل)'},
+  {t:'item', id:'2e1', kind:'essay', max:1,
+   label:'(ب) مثّل في جملة مفيدة لاسم آلة على وزن مِفْعَال.',
+   model:'نموذج مقبول: يستخدم النجار المنشارَ في قطع الخشب. («المنشار» اسم آلة على وزن مِفْعَال) تُقبل أي جملة مفيدة صحيحة فيها اسم آلة على وزن مِفْعَال مثل: مفتاح، مصباح.'},
+  {t:'sub', id:'s2c', title:'ثالثًا: الأسلوب اللغوي', marks:3},
+  {t:'item', id:'2f1', kind:'essay', max:1,
+   label:'(أ) حدّد نوع الأسلوب فيما يأتي: &nbsp; ▲ نعم القدوة أبي. &nbsp; ▲ بئس الخلق الكذب.<br>نعم القدوة أبي: ............ &nbsp;&nbsp; بئس الخلق الكذب: ............',
+   model:'نعم القدوة أبي: أسلوب مدح. بئس الخلق الكذب: أسلوب ذم.'},
+  {t:'item', id:'2f2', kind:'short', max:1,
+   label:'(ب) مثّل في جملة مفيدة لأسلوب تحذير مستعملًا (إيّا).',
+   model:'نموذج مقبول: إيّاك والكذبَ. تُقبل أي جملة تحذير صحيحة مستعملًا «إيّا» مثل: إيّاك من التهاون في دروسك.'},
+  {t:'item', id:'2f3', kind:'essay', max:1,
+   label:'(ج) رغّب صديقك في الوفاء باستعمال أسلوب الإغراء.',
+   model:'نموذج مقبول: الوفاءَ الوفاءَ يا صديقي، فإنه خلق يرفع قدر صاحبه. تُقبل أي عبارة إغراء صحيحة ترغّب في الوفاء.'}
+]},
+{ id:'s3', title:'السؤال الثالث: المهارات الكتابية', marks:11, blocks:[
+  {t:'sub', id:'s3a', title:'أولًا: الظاهرة الإملائية', marks:7},
+  {t:'ins', text:'(أ) اختر الإجابة الصحيحة فيما يلي:'},
+  {t:'item', id:'3a1', kind:'mcq', max:1, answer:1,
+   label:'١- تتطلع المملكة إلى <u>رؤية</u> طموحة. نوع الهمزة فيما تحته خط:',
+   options:['متطرفة','متوسطة','وصل','قطع']},
+  {t:'item', id:'3a2', kind:'mcq', max:1, answer:2,
+   label:'٢- همّة السعوديين لا تعرف <u>التباطؤ</u>. (التباطؤ) كتبت الهمزة المتطرفة على واو لأن ما قبلها:',
+   options:['ساكن','مكسور','مضموم','مفتوح']},
+  {t:'ins', text:'(ب) أجب حسب المطلوب بين القوسين:'},
+  {t:'item', id:'3b1', kind:'essay', max:1,
+   label:'١- يا <u>بن</u> آدم، تصدق ولو بشق تمرة. {علّل حذف همزة (ابن)}',
+   model:'حُذفت همزة «ابن» لأنها وقعت بعد حرف النداء «يا».'},
+  {t:'item', id:'3b2', kind:'essay', max:1,
+   label:'٢- عُرف العربي <u>بالمروءأة</u>. {صوّب الخطأ فيما تحته خط}',
+   model:'الصواب: بالمروءة (الهمزة على السطر)؛ لأن الهمزة متوسطة مفتوحة بعد واو ساكنة.'},
+  {t:'ins', text:'(ج) اكتب ما يُملى عليك في الفراغ:'},
+  {t:'item', id:'3c1', kind:'dictation', max:3,
+   label:'اكتب الكلمات التي يمليها عليك المعلم في الفراغات الآتية:',
+   model:'الكلمات المملاة يحددها المعلم في الصف، ولا تظهر في ورقة الأسئلة. قارن كتابتك بما أملاه المعلم عليك، وامنح نفسك نصف درجة عن كل كلمة كتبتها كتابة صحيحة (ست كلمات × ٠٫٥ = ٣ درجات).'},
+  {t:'sub', id:'s3b', title:'ثانيًا: الرسم الكتابي', marks:4},
+  {t:'ins', text:'(أ) ضع علامة (✓) أو علامة (✗) أمام العبارات الآتية حسب قواعد خط النسخ التي درستها:'},
+  {t:'item', id:'3d1', kind:'tf', max:1, answer:1,
+   label:'١- تُرسم النقطتان على التاء في كلمة (كتاب) متصلة.',
+   explain:'العبارة خاطئة؛ لأن نقطتي التاء في خط النسخ تُرسمان منفصلتين.'},
+  {t:'item', id:'3d2', kind:'tf', max:1, answer:0,
+   label:'٢- الحروف (ج، ح، خ) يُكتب جزء منها تحت السطر.',
+   explain:'العبارة صحيحة؛ فحروف (ج، ح، خ) ينزل جزء منها تحت السطر في خط النسخ.'},
+  {t:'item', id:'3e1', kind:'handwriting', max:2,
+   label:'(ب) أعد كتابة الجملة الآتية بخط النسخ متّبعًا القواعد التي درستها.',
+   sentence:'من سار على الدرب وصل.',
+   model:'قارن كتابتك على الورقة الخارجية بقواعد خط النسخ التي درستها: وضوح الحروف، واستقامتها على السطر، ومراعاة أحجام الحروف ومواضع النقاط. امنح نفسك الدرجة المناسبة من درجتين.'}
+]}
+];
+
+var items = {};       // id -> item (with _sec, _sub)
+var itemOrder = [];
+var submitted = false;
+var selfGrades = {};  // id -> number
+var firstScores = {}; // id -> grade of first attempt (auto-checked items)
+var revealed = {};    // id -> true once model answer shown
+var lastChecked = {}; // id -> last written value checked (blur+button = one attempt)
+
+function normAr(t){
+  return String(t||'')
+    .replace(/[\u064B-\u0652\u0640]/g,'')
+    .replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+    .replace(/[^\u0600-\u06FF0-9 ]/g,' ')
+    .replace(/\s+/g,' ').trim();
+}
+function hasAny(n, words){ return words.some(function(w){ return n.indexOf(normAr(w))>=0; }); }
+// Written items with a definite answer: checked instantly on blur / تحقق button.
+var CHECKS = {
+  '1a1': { answer:'صفوة مختارة متميزة (الخيرة من الناس).',
+           test:function(n){ return hasAny(n,['صفوة','الخيرة','خيرة','مختارة','مختارون','متميزة','متميزون','مميزة','الأفضل','أفضل','منتقاة','نخبة مختارة']); } },
+  '1a2': { answer:'رداءة (أو: سوء).',
+           test:function(n){ return hasAny(n,['رداءة','رديئة','سوء','سيئة']); } },
+  '2b1': { answer:'صار الحلم السعودي واقعًا. («صار» فعل ناسخ يفيد التحول)',
+           test:function(n){ return hasAny(n,['صار','أصبح','أضحى','أمسى','بات']); } },
+  '2b2': { answer:'إنّ السعوديين بارعون في علوم مختلفة. (اسم إنّ منصوب وعلامة نصبه الياء لأنه جمع مذكر سالم)',
+           test:function(n){ return n.indexOf('السعوديين')>=0 && n.indexOf('بارعون')>=0; } }
+};
+function isCheckable(it){ return !!CHECKS[it.id]; }
+function isOpen(it){ return !isCheckable(it) && it.kind!=='mcq' && it.kind!=='tf'; }
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+function marksWord(m){ return m===1 ? 'درجة واحدة' : (m===2 ? 'درجتان' : toAr(m)+' درجات'); }
+
+function render(){
+  var main = document.getElementById('exam');
+  var html = '';
+  EXAM.forEach(function(sec){
+    html += '<section class="exam" id="'+sec.id+'"><div class="sec-head"><h2>'+sec.title+'</h2>'
+          + '<span class="marks-badge">'+toAr(sec.marks)+' درجة</span></div>';
+    var curSub = null;
+    sec.blocks.forEach(function(b){
+      if(b.t==='sub'){
+        curSub = b.id;
+        html += '<div class="sub-head"><h3>'+b.title+'</h3><span class="marks-badge">الدرجة: '+toAr(b.marks)+'</span></div>';
+      } else if(b.t==='ins'){
+        html += '<p class="ins">'+b.text+'</p>';
+      } else if(b.t==='passage'){
+        html += '<div class="passage"><h3>'+b.title+'</h3>'
+              + b.paras.map(function(p){ return '<p>'+p+'</p>'; }).join('') + '</div>';
+      } else if(b.t==='item'){
+        b._sec = sec.id; b._sub = curSub;
+        items[b.id] = b; itemOrder.push(b.id);
+        html += itemHtml(b);
+      }
+    });
+    html += '</section>';
+  });
+  main.innerHTML = html;
+}
+
+function itemHtml(it){
+  var h = '<div class="item" id="item-'+it.id+'"><div class="q-head">'
+        + '<div class="q-label">'+it.label+'</div>'
+        + '<span class="q-marks">'+marksWord(it.max)+'</span></div>';
+  if(it.kind==='mcq' || it.kind==='tf'){
+    var opts = it.kind==='tf' ? ['صحيحة ✓','خاطئة ✗'] : it.options;
+    h += '<div class="options'+(it.kind==='tf'?' tf':'')+'" role="radiogroup">';
+    opts.forEach(function(o,i){
+      h += '<label class="opt" data-opt="'+i+'"><input type="radio" name="q-'+it.id+'" value="'+i+'">'
+         + '<span class="ltr">'+(it.kind==='tf' ? (i===0?'✓':'✗') : LETTERS[i])+'</span><span>'+o+'</span></label>';
+    });
+    h += '</div>';
+  } else if(it.kind==='short' && isCheckable(it)){
+    h += '<div class="check-row"><input class="short answer" type="text" id="ans-'+it.id+'" placeholder="اكتب إجابتك هنا" aria-label="إجابتك">'
+       + '<button type="button" class="btn ghost small check-btn" data-check="'+it.id+'">تحقق</button></div>';
+  } else if(it.kind==='short'){
+    h += '<input class="short answer" type="text" id="ans-'+it.id+'" placeholder="اكتب إجابتك هنا" aria-label="إجابتك">';
+  } else if(it.kind==='essay'){
+    h += '<textarea class="answer" id="ans-'+it.id+'" placeholder="اكتب إجابتك هنا" aria-label="إجابتك"></textarea>';
+  } else if(it.kind==='dictation'){
+    h += '<div class="dict">ولي العهد <input type="text" class="dict-in" aria-label="الكلمة الأولى"> الشباب '
+       + '<input type="text" class="dict-in" aria-label="الكلمة الثانية"> عُرف عنه التخطيط والهمّة العالية، وهذا '
+       + '<input type="text" class="dict-in" aria-label="الكلمة الثالثة"><br>كل '
+       + '<input type="text" class="dict-in" aria-label="الكلمة الرابعة"> مخلص و<input type="text" class="dict-in" aria-label="الكلمة الخامسة"> '
+       + 'كل طموح، فَحَقّ له أن يلوح اسمه في <input type="text" class="dict-in" aria-label="الكلمة السادسة"> المجد.</div>';
+  } else if(it.kind==='handwriting'){
+    h += '<div class="hand-sentence">'+it.sentence+'</div>'
+       + '<p class="hand-note">اكتب الجملة على ورقة خارجية بخط النسخ، ثم اضغط الزر الآتي.</p>'
+       + '<button type="button" class="btn ghost small toggle" id="handBtn" aria-pressed="false">كتبتها على ورقة خارجية</button>';
+  }
+  if(it.kind==='mcq' || it.kind==='tf' || isCheckable(it)){
+    h += '<div class="instant" id="instant-'+it.id+'" aria-live="polite"></div>';
+  }
+  if(isOpen(it)){
+    h += '<div class="reveal-row"><button type="button" class="btn ghost small reveal-btn" data-reveal="'+it.id+'">عرض الإجابة النموذجية</button></div>'
+       + '<div class="model-zone" id="model-'+it.id+'"></div>';
+  }
+  h += '<div class="review" id="review-'+it.id+'"></div></div>';
+  return h;
+}
+
+function isAnswered(it){
+  if(it.kind==='mcq' || it.kind==='tf'){
+    return !!document.querySelector('input[name="q-'+it.id+'"]:checked');
+  }
+  if(it.kind==='dictation'){
+    var ins = document.querySelectorAll('#item-'+it.id+' .dict-in');
+    for(var i=0;i<ins.length;i++){ if(!ins[i].value.trim()) return false; }
+    return true;
+  }
+  if(it.kind==='handwriting'){
+    var b = document.getElementById('handBtn');
+    return b && b.getAttribute('aria-pressed')==='true';
+  }
+  var el = document.getElementById('ans-'+it.id);
+  return !!(el && el.value.trim());
+}
+
+function updateProgress(){
+  var done = 0;
+  itemOrder.forEach(function(id){
+    var it = items[id], ok = isAnswered(it);
+    if(ok) done++;
+    document.getElementById('item-'+id).classList.toggle('answered', ok);
+  });
+  var total = itemOrder.length;
+  document.getElementById('progText').textContent =
+    'أجبت عن '+toAr(done)+' من '+toAr(total);
+  var pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('progFill').style.width = pct+'%';
+  document.getElementById('progBar').setAttribute('aria-valuenow', pct);
+}
+
+function autoGrade(it){
+  var sel = document.querySelector('input[name="q-'+it.id+'"]:checked');
+  if(!sel) return 0;
+  return (+sel.value === it.answer) ? it.max : 0;
+}
+function itemGrade(it){
+  if(it.id in firstScores) return firstScores[it.id];
+  if(it.kind==='mcq' || it.kind==='tf' || isCheckable(it)) return 0;
+  return (it.id in selfGrades) ? selfGrades[it.id] : 0;
+}
+function updateLiveScore(){
+  var total = sumWhere(function(){ return true; });
+  document.getElementById('liveScore').textContent = 'الدرجة: '+toAr(total)+' / ٤٠';
+  if(submitted) updateResult();
+}
+function showFeedback(it, correct, answerText, isRetry){
+  var box = document.getElementById('instant-'+it.id);
+  var card = document.getElementById('item-'+it.id);
+  card.classList.toggle('is-correct', correct);
+  card.classList.toggle('is-wrong', !correct);
+  if(!box) return;
+  var retry = isRetry ? '<span class="retry-note">هذه إعادة محاولة للتعلم؛ درجتك محسوبة من أول محاولة ('+toAr(firstScores[it.id])+' / '+toAr(it.max)+').</span>' : '';
+  box.innerHTML = correct
+    ? '<div class="answer-card ok"><b>إجابة صحيحة ✓</b> أحسنت! ('+toAr(it.max)+' / '+toAr(it.max)+')'+retry+'</div>'
+    : '<div class="answer-card bad"><b>إجابة غير صحيحة ✗</b><br><b>الجواب الصحيح:</b> '+answerText+retry+'</div>';
+  box.classList.add('show');
+}
+function checkChoice(it){
+  var sel = document.querySelector('input[name="q-'+it.id+'"]:checked');
+  if(!sel) return;
+  var correct = (+sel.value === it.answer);
+  var isRetry = (it.id in firstScores);
+  if(!isRetry) firstScores[it.id] = correct ? it.max : 0;
+  document.querySelectorAll('#item-'+it.id+' label.opt').forEach(function(lab, i){
+    lab.classList.toggle('correct', i===it.answer && (correct || +sel.value!==i));
+    lab.classList.toggle('wrong', i===+sel.value && !correct);
+    if(i===it.answer && !correct) lab.classList.add('correct');
+  });
+  var opts = it.kind==='tf' ? ['صحيحة ✓','خاطئة ✗'] : it.options;
+  var ans = (it.kind==='tf' ? opts[it.answer] : LETTERS[it.answer]+' – '+opts[it.answer])
+          + (it.explain ? '<br>'+it.explain : '');
+  showFeedback(it, correct, ans, isRetry);
+  updateLiveScore();
+}
+function checkWritten(it){
+  var el = document.getElementById('ans-'+it.id);
+  if(!el || !el.value.trim() || submitted) return;
+  var correct = CHECKS[it.id].test(normAr(el.value));
+  var isRetry = (it.id in firstScores) && lastChecked[it.id] !== el.value;
+  lastChecked[it.id] = el.value;
+  if(!isRetry) firstScores[it.id] = correct ? it.max : 0;
+  el.classList.toggle('is-correct', correct);
+  el.classList.toggle('is-wrong', !correct);
+  showFeedback(it, correct, CHECKS[it.id].answer, isRetry);
+  updateLiveScore();
+}
+function selfGradeHtml(it){
+  var h = '<div class="self-grade"><span class="sg-label">قارن إجابتك بالنموذج، ثم امنح نفسك الدرجة المناسبة (من '+toAr(it.max)+'):</span><div class="sg-btns">';
+  for(var g=0; g<=it.max+0.001; g+=0.5){
+    var gv = Math.round(g*2)/2;
+    h += '<button type="button" data-grade="'+gv+'" data-item="'+it.id+'"'
+       + ((it.id in selfGrades) && selfGrades[it.id]===gv ? ' class="sel"' : '')+'>'+toAr(gv)+'</button>';
+  }
+  return h + '</div></div>';
+}
+function revealModel(it){
+  revealed[it.id] = true;
+  var zone = document.getElementById('model-'+it.id);
+  zone.innerHTML = '<div class="model"><b>الإجابة النموذجية:</b> '+it.model+'</div>' + selfGradeHtml(it);
+  zone.classList.add('show');
+}
+
+function sumWhere(fn){
+  var s = 0;
+  itemOrder.forEach(function(id){ if(fn(items[id])) s += itemGrade(items[id]); });
+  return s;
+}
+
+function updateResult(){
+  var total = sumWhere(function(){ return true; });
+  document.getElementById('totalScore').textContent = toAr(total);
+  var pending = itemOrder.filter(function(id){
+    return !(id in firstScores) && !(id in selfGrades);
+  }).length;
+  document.getElementById('pendingNote').textContent = pending
+    ? 'درجتك حتى الآن — بقي '+toAr(pending)+' من الفقرات لم تُقيَّم بعد (لم تُجب عنها أو لم تمنح نفسك درجتها)، راجعها في الأسفل.'
+    : 'اكتمل تقييم جميع الأسئلة. أحسنت!';
+  var rows = [
+    ['السؤال الأول: الفهم القرائي', sumWhere(function(i){return i._sec==='s1';}), 13, ''],
+    ['السؤال الثاني: الدروس اللغوية', sumWhere(function(i){return i._sec==='s2';}), 16, ''],
+    ['الوظيفة النحوية', sumWhere(function(i){return i._sub==='s2a';}), 7, 'sub'],
+    ['الصنف اللغوي', sumWhere(function(i){return i._sub==='s2b';}), 6, 'sub'],
+    ['الأسلوب اللغوي', sumWhere(function(i){return i._sub==='s2c';}), 3, 'sub'],
+    ['السؤال الثالث: المهارات الكتابية', sumWhere(function(i){return i._sec==='s3';}), 11, ''],
+    ['الظاهرة الإملائية', sumWhere(function(i){return i._sub==='s3a';}), 7, 'sub'],
+    ['الرسم الكتابي', sumWhere(function(i){return i._sub==='s3b';}), 4, 'sub'],
+    ['المجموع', total, 40, 'total']
+  ];
+  document.getElementById('breakdown').innerHTML = rows.map(function(r){
+    return '<tr class="'+r[3]+'"><td>'+r[0]+'</td><td>'+toAr(r[1])+' / '+toAr(r[2])+'</td></tr>';
+  }).join('');
+}
+
+function buildReview(it){
+  var box = document.getElementById('review-'+it.id);
+  var h = '';
+  if(it.kind==='mcq' || it.kind==='tf'){
+    var sel = document.querySelector('input[name="q-'+it.id+'"]:checked');
+    var labels = document.querySelectorAll('#item-'+it.id+' label.opt');
+    labels.forEach(function(lab, i){
+      lab.classList.toggle('correct', i===it.answer);
+      lab.classList.toggle('wrong', !!sel && +sel.value===i && i!==it.answer);
+    });
+    if(!(it.id in firstScores)){
+      h += '<span class="verdict none">لم تُجب عن هذا السؤال.</span>';
+    } else if(firstScores[it.id]===it.max){
+      h += '<span class="verdict ok">إجابة صحيحة من أول محاولة ✓ ('+toAr(it.max)+' / '+toAr(it.max)+')</span>';
+    } else {
+      h += '<span class="verdict bad">إجابة غير صحيحة في أول محاولة ✗ (٠ / '+toAr(it.max)+')</span>';
+    }
+    var opts = it.kind==='tf' ? ['صحيحة ✓','خاطئة ✗'] : it.options;
+    h += '<div class="model"><b>الإجابة الصحيحة:</b> '
+       + (it.kind==='tf' ? opts[it.answer] : LETTERS[it.answer]+' – '+opts[it.answer])
+       + (it.explain ? '<br>'+it.explain : '') + '</div>';
+  } else if(isCheckable(it)){
+    var el = document.getElementById('ans-'+it.id);
+    if(el && (it.id in firstScores)){
+      var okNow = CHECKS[it.id].test(normAr(el.value));
+      el.classList.toggle('is-correct', okNow);
+      el.classList.toggle('is-wrong', !okNow);
+      document.getElementById('item-'+it.id).classList.toggle('is-correct', okNow);
+      document.getElementById('item-'+it.id).classList.toggle('is-wrong', !okNow);
+    }
+    if(!(it.id in firstScores)){
+      h += '<span class="verdict none">لم تُجب عن هذا السؤال.</span>';
+    } else if(firstScores[it.id]===it.max){
+      h += '<span class="verdict ok">إجابة صحيحة من أول محاولة ✓ ('+toAr(it.max)+' / '+toAr(it.max)+')</span>';
+    } else {
+      h += '<span class="verdict bad">إجابة غير صحيحة في أول محاولة ✗ (٠ / '+toAr(it.max)+')</span>';
+    }
+    h += '<div class="model"><b>الجواب الصحيح:</b> '+CHECKS[it.id].answer+'</div>';
+  } else {
+    h += '<div class="model"><b>نموذج الإجابة:</b> '+it.model+'</div>' + selfGradeHtml(it);
+  }
+  box.innerHTML = h;
+}
+
+function doSubmit(){
+  submitted = true;
+  document.body.classList.add('submitted');
+  itemOrder.forEach(function(id){ buildReview(items[id]); });
+  document.querySelectorAll('#exam input, #exam textarea').forEach(function(el){ el.disabled = true; });
+  var hb = document.getElementById('handBtn'); if(hb) hb.disabled = true;
+  document.querySelectorAll('.check-btn, .reveal-btn').forEach(function(b){ b.disabled = true; });
+  document.getElementById('studentName').disabled = true;
+  document.getElementById('submitTop').textContent = 'النتيجة';
+  var name = document.getElementById('studentName').value.trim();
+  document.getElementById('resultTitle').textContent =
+    name ? 'نتيجة الطالب/ـة: '+name : 'نتيجتك';
+  updateResult();
+  document.getElementById('result').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function requestSubmit(){
+  if(submitted){
+    document.getElementById('result').scrollIntoView({behavior:'smooth', block:'start'});
+    return;
+  }
+  var missing = itemOrder.filter(function(id){ return !isAnswered(items[id]); }).length;
+  var name = document.getElementById('studentName').value.trim();
+  if(!missing && name){ doSubmit(); return; }
+  var msgs = [];
+  if(!name) msgs.push('لم تكتب اسمك بعد.');
+  if(missing) msgs.push('بقي '+toAr(missing)+' من الأسئلة دون إجابة.');
+  document.getElementById('dlgBody').textContent =
+    msgs.join(' ')+' يمكنك إكمال الإجابة، أو التسليم على أي حال.';
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('dlgCancel').focus();
+}
+
+function resetExam(){
+  submitted = false;
+  selfGrades = {};
+  firstScores = {};
+  revealed = {};
+  lastChecked = {};
+  document.body.classList.remove('submitted');
+  document.querySelectorAll('#exam input[type="radio"]').forEach(function(el){ el.checked=false; el.disabled=false; });
+  document.querySelectorAll('#exam input[type="text"], #exam textarea').forEach(function(el){ el.value=''; el.disabled=false; });
+  document.querySelectorAll('label.opt').forEach(function(l){ l.classList.remove('sel','correct','wrong'); });
+  document.querySelectorAll('.review').forEach(function(r){ r.innerHTML=''; });
+  document.querySelectorAll('.instant').forEach(function(r){ r.innerHTML=''; r.classList.remove('show'); });
+  document.querySelectorAll('.model-zone').forEach(function(r){ r.innerHTML=''; r.classList.remove('show'); });
+  document.querySelectorAll('.item').forEach(function(r){ r.classList.remove('is-correct','is-wrong'); });
+  document.querySelectorAll('.answer').forEach(function(r){ r.classList.remove('is-correct','is-wrong'); });
+  document.querySelectorAll('.check-btn, .reveal-btn').forEach(function(b){ b.disabled=false; });
+  var hb = document.getElementById('handBtn');
+  if(hb){ hb.disabled=false; hb.setAttribute('aria-pressed','false'); hb.textContent='كتبتها على ورقة خارجية'; }
+  document.getElementById('studentName').disabled = false;
+  document.getElementById('submitTop').textContent = 'تسليم';
+  updateProgress();
+  updateLiveScore();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+render();
+updateProgress();
+
+document.getElementById('exam').addEventListener('input', updateProgress);
+document.getElementById('exam').addEventListener('change', function(e){
+  if(e.target.type==='radio'){
+    var name = e.target.name;
+    document.querySelectorAll('input[name="'+name+'"]').forEach(function(r){
+      r.closest('label.opt').classList.toggle('sel', r.checked);
+    });
+    var id = name.replace('q-','');
+    if(items[id] && !submitted) checkChoice(items[id]);
+  }
+  updateProgress();
+});
+document.getElementById('exam').addEventListener('focusout', function(e){
+  if(e.target.id && e.target.id.indexOf('ans-')===0){
+    var it = items[e.target.id.replace('ans-','')];
+    if(it && isCheckable(it)) checkWritten(it);
+  }
+});
+document.getElementById('exam').addEventListener('click', function(e){
+  var cb = e.target.closest ? e.target.closest('button[data-check]') : null;
+  if(cb && !submitted){ checkWritten(items[cb.getAttribute('data-check')]); updateProgress(); return; }
+  var rb = e.target.closest ? e.target.closest('button[data-reveal]') : null;
+  if(rb && !submitted){ revealModel(items[rb.getAttribute('data-reveal')]); return; }
+  if(e.target.id==='handBtn' && !submitted){
+    var on = e.target.getAttribute('aria-pressed')==='true';
+    e.target.setAttribute('aria-pressed', String(!on));
+    e.target.textContent = !on ? 'كتبتها على ورقة خارجية ✓' : 'كتبتها على ورقة خارجية';
+    updateProgress();
+    return;
+  }
+  var gb = e.target.closest ? e.target.closest('button[data-grade]') : null;
+  if(gb){
+    var id = gb.getAttribute('data-item');
+    selfGrades[id] = parseFloat(gb.getAttribute('data-grade'));
+    gb.parentNode.querySelectorAll('button').forEach(function(b){
+      b.classList.toggle('sel', b===gb);
+    });
+    updateLiveScore();
+  }
+});
+document.getElementById('submitBtn').addEventListener('click', requestSubmit);
+document.getElementById('submitTop').addEventListener('click', requestSubmit);
+document.getElementById('resetBtn').addEventListener('click', resetExam);
+document.getElementById('dlgCancel').addEventListener('click', function(){
+  document.getElementById('overlay').classList.remove('open');
+  if(!document.getElementById('studentName').value.trim()){
+    document.getElementById('studentName').focus();
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+});
+document.getElementById('dlgConfirm').addEventListener('click', function(){
+  document.getElementById('overlay').classList.remove('open');
+  doSubmit();
+});
+document.getElementById('overlay').addEventListener('click', function(e){
+  if(e.target===this) this.classList.remove('open');
+});
+</script>
+</body>
+</html>
