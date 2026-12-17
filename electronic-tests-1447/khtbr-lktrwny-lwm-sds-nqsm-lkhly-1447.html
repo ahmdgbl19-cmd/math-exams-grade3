@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>اختبار إلكتروني علوم سادس – انقسام الخلايا 1447</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef5f2; --card:#ffffff; --ink:#17302c; --muted:#5b726d;
+    --teal:#0e7c7b; --teal-dark:#0a5f5e; --teal-soft:#e0f0ec;
+    --amber:#e8a13a; --line:#d5e4de;
+    --good:#1c8a4d; --good-bg:#e3f5ea; --bad:#c0392b; --bad-bg:#fdecea;
+    --sel-bg:#e0f0ec;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c1614; --card:#152420; --ink:#e6f2ee; --muted:#9db8b1;
+      --teal:#2bb3a3; --teal-dark:#2bb3a3; --teal-soft:#17332d;
+      --amber:#f0b45a; --line:#27423b;
+      --good:#4cc983; --good-bg:#123324; --bad:#ff8a7a; --bad-bg:#3a1d19;
+      --sel-bg:#17332d;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Tajawal","Segoe UI",Tahoma,Arial,sans-serif;
+    font-size:19px; line-height:1.7;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,select,input{min-height:48px;font-family:inherit}
+  .wrap{max-width:860px;margin:0 auto;padding:18px 14px 60px}
+
+  header.hero{
+    background:linear-gradient(135deg,var(--teal-dark),var(--teal));
+    color:#fff;border-radius:20px;padding:26px 22px 22px;position:relative;overflow:hidden;
+  }
+  header.hero::after{content:"";position:absolute;inset-inline-end:-40px;top:-40px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.12)}
+  header.hero::before{content:"";position:absolute;inset-inline-end:60px;bottom:-70px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.09)}
+  .hero .org{font-size:16px;opacity:.92;font-weight:500;position:relative;z-index:1}
+  .hero h1{margin:6px 0 4px;font-size:30px;font-weight:900;line-height:1.35;position:relative;z-index:1}
+  .hero .sub{font-size:17px;opacity:.95;position:relative;z-index:1}
+  .hero .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;position:relative;z-index:1}
+  .hero .meta span{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:4px 14px;border-radius:999px;font-size:15.5px;font-weight:700}
+
+  .student{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:560px){.student{grid-template-columns:1fr}}
+  .student label{font-weight:800;font-size:16.5px;display:block;margin-bottom:6px}
+  .student input{width:100%;padding:10px 14px;font-size:19px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+  .student input:focus{outline:none;border-color:var(--teal)}
+
+  .progress-bar{position:sticky;top:0;z-index:30;background:var(--bg);padding:12px 2px 10px}
+  .progress-inner{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px;display:flex;align-items:center;gap:14px}
+  .progress-inner{flex-wrap:wrap}
+  .progress-inner .count{font-weight:900;white-space:nowrap;font-size:17px}
+  .live-score{font-weight:900;white-space:nowrap;font-size:17px;background:var(--teal-soft);color:var(--teal-dark);border-radius:999px;padding:3px 14px}
+  .hint{background:var(--teal-soft);color:var(--teal-dark);border:1.5px dashed var(--teal);border-radius:14px;padding:10px 16px;margin-top:14px;font-weight:700;font-size:16.5px}
+  .text-row{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+  .text-row input[type=text]{flex:1;min-width:200px}
+  .check-btn{background:var(--teal);color:#fff;border:none;border-radius:12px;padding:10px 22px;font-size:18px;font-weight:900;cursor:pointer}
+  .check-btn:disabled{opacity:.6;cursor:default}
+  .item.correct select,.item.correct input[type=text]{border-color:var(--good);background:var(--good-bg)}
+  .item.wrong select,.item.wrong input[type=text]{border-color:var(--bad);background:var(--bad-bg)}
+  .item.wrong .verdict{background:var(--card);border:2px solid var(--bad);padding:10px 14px}
+  .compare .verdict{font-size:15px;padding:6px 8px}
+  .track{flex:1;height:14px;background:var(--teal-soft);border-radius:999px;overflow:hidden}
+  .fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--amber));border-radius:999px;transition:width .35s ease}
+  @media (prefers-reduced-motion: reduce){.fill{transition:none} html{scroll-behavior:auto}}
+
+  section.q{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 20px 8px;margin-top:20px}
+  .q-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:3px solid var(--teal-soft);padding-bottom:12px;margin-bottom:6px}
+  .q-badge{background:var(--teal);color:#fff;font-weight:900;border-radius:12px;padding:4px 16px;font-size:19px}
+  .q-marks{margin-inline-start:auto;background:var(--teal-soft);color:var(--teal-dark);font-weight:800;border-radius:999px;padding:3px 14px;font-size:16px}
+  .sub-head{font-weight:900;font-size:20.5px;margin:20px 0 4px;color:var(--teal-dark)}
+  .sub-note{color:var(--muted);font-size:16px;margin:0 0 8px}
+  .wordbank{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+  .wordbank span{border:2px dashed var(--teal);color:var(--teal-dark);font-weight:800;border-radius:999px;padding:3px 16px;font-size:17.5px;background:var(--teal-soft)}
+
+  .item{padding:14px 12px;border-radius:14px;margin:8px 0;border:1.5px solid transparent}
+  .item:nth-child(even){background:color-mix(in srgb,var(--teal-soft) 45%,transparent)}
+  .item .stem{font-weight:700;font-size:19.5px;margin:0 0 10px}
+  .item .num{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--teal);color:#fff;font-weight:900;font-size:16px;margin-inline-end:8px;vertical-align:middle}
+  .item select,.item input[type=text]{width:100%;max-width:460px;padding:10px 14px;font-size:19px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+  .item select:focus,.item input[type=text]:focus{outline:none;border-color:var(--teal)}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:520px){.opts{grid-template-columns:1fr}}
+  .opts.two{grid-template-columns:1fr 1fr}
+  .opt{
+    border:2px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:14px;padding:12px 16px;font-size:19px;font-weight:700;cursor:pointer;
+    text-align:center;transition:border-color .15s,background .15s;
+  }
+  .opt:hover{border-color:var(--teal)}
+  .opt.selected{border-color:var(--teal);background:var(--sel-bg);box-shadow:inset 0 0 0 1.5px var(--teal)}
+  .opt:disabled{cursor:default;opacity:.92}
+  select:disabled,input:disabled{opacity:.92}
+
+  .compare{width:100%;border-collapse:collapse;margin:10px 0 6px}
+  .compare th,.compare td{border:1.5px solid var(--line);padding:10px;text-align:center;vertical-align:middle}
+  .compare th{background:var(--teal-soft);color:var(--teal-dark);font-weight:900;font-size:17.5px}
+  .compare td.row-name{font-weight:900;font-size:19px;background:color-mix(in srgb,var(--teal-soft) 55%,transparent)}
+  .compare .opts{display:flex;gap:8px;justify-content:center}
+  .compare .opt{flex:1;max-width:110px;padding:8px 6px;font-size:21px}
+  @media(max-width:520px){.compare th{font-size:15.5px;padding:8px 4px}.compare td{padding:8px 4px}.compare td.row-name{font-size:17px}}
+
+  .figure{display:flex;justify-content:center;padding:8px 0 2px}
+  .figure svg{max-width:340px;width:80%;height:auto;color:var(--ink)}
+
+  .verdict{display:none;margin-top:12px;border-radius:12px;padding:9px 14px;font-weight:800;font-size:17.5px}
+  .item.correct{border-color:var(--good);background:var(--good-bg)}
+  .item.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .item.correct .verdict{display:block;color:var(--good)}
+  .item.wrong .verdict{display:block;color:var(--bad)}
+  .item.correct .opt.selected{border-color:var(--good);background:var(--good-bg);box-shadow:inset 0 0 0 1.5px var(--good)}
+  .item.wrong .opt.selected{border-color:var(--bad);background:var(--bad-bg);box-shadow:inset 0 0 0 1.5px var(--bad)}
+  .item.wrong .opt.is-answer{border-color:var(--good);background:var(--good-bg)}
+
+  .actions{margin-top:26px;display:flex;flex-direction:column;gap:12px}
+  .submit-btn{
+    background:linear-gradient(135deg,var(--teal-dark),var(--teal));color:#fff;border:none;
+    border-radius:16px;padding:16px;font-size:22px;font-weight:900;cursor:pointer;min-height:60px;
+  }
+  .restart-btn{
+    display:none;background:var(--card);color:var(--teal-dark);border:2.5px solid var(--teal);
+    border-radius:16px;padding:14px;font-size:20px;font-weight:900;cursor:pointer;min-height:56px;
+  }
+
+  #result{display:none;background:var(--card);border:2.5px solid var(--teal);border-radius:20px;padding:24px 20px;margin-top:22px;text-align:center}
+  #result .score{font-size:52px;font-weight:900;color:var(--teal-dark);line-height:1.2}
+  #result .score small{font-size:26px;color:var(--muted)}
+  #result .msg{font-size:20px;font-weight:800;margin:4px 0 16px}
+  .breakdown{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media(max-width:560px){.breakdown{grid-template-columns:1fr 1fr}}
+  .breakdown .cell{background:var(--teal-soft);border-radius:14px;padding:12px 6px}
+  .breakdown .cell b{display:block;font-size:23px;color:var(--teal-dark)}
+  .breakdown .cell span{font-size:15.5px;color:var(--muted);font-weight:700}
+
+  .modal-back{display:none;position:fixed;inset:0;background:rgba(10,25,22,.55);z-index:60;align-items:center;justify-content:center;padding:18px}
+  .modal-back.open{display:flex}
+  .modal{background:var(--card);color:var(--ink);border-radius:20px;padding:26px 22px;max-width:440px;width:100%;text-align:center}
+  .modal h2{margin:0 0 8px;font-size:23px;font-weight:900}
+  .modal p{margin:0 0 20px;color:var(--muted);font-size:18px}
+  .modal .row{display:flex;gap:10px}
+  .modal button{flex:1;border-radius:14px;font-size:18.5px;font-weight:900;cursor:pointer;padding:13px 8px}
+  .modal .go{background:var(--teal);color:#fff;border:none}
+  .modal .back{background:var(--card);color:var(--teal-dark);border:2.5px solid var(--teal)}
+  footer{text-align:center;color:var(--muted);font-size:16px;margin-top:28px;font-weight:700}
+</style>
+</head>
+<body><a href="index.html" style="position:fixed;top:12px;inset-inline-start:12px;z-index:99999;background:#1d4ed8;color:#fff;padding:10px 18px;border-radius:999px;font-family:inherit;font-size:16px;font-weight:700;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)">🏠 الرئيسية</a>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="org">المملكة العربية السعودية – وزارة التعليم<br>الإدارة العامة للتعليم بالمنطقة الشرقية – مكتب التعليم بغرب الدمام – الاختبارات المركزية</div>
+    <h1>اختبار مركزي (١) – علوم سادس</h1>
+    <div class="sub">الفصل الدراسي الأول للعام ١٤٤٧هـ – أجب، مستعينًا بالله، عن جميع الأسئلة الآتية</div>
+    <div class="meta">
+      <span>المادة: علوم</span><span>الصف: السادس الابتدائي</span><span>الدرجة الكلية: ٣٨</span><span>٤٠ فقرة</span>
+    </div>
+  </header>
+
+  <div class="student">
+    <div>
+      <label for="studentName">اسم الطالب</label>
+      <input id="studentName" type="text" placeholder="اكتب اسمك هنا" autocomplete="name">
+    </div>
+    <div>
+      <label for="seatNo">رقم الجلوس</label>
+      <input id="seatNo" type="text" inputmode="numeric" placeholder="رقم الجلوس">
+    </div>
+  </div>
+
+  <p class="hint">تصحيح فوري أولًا بأول: تتلون إجابتك <b>أخضر</b> إن صحّت و<b>أحمر</b> إن أخطأت مع ظهور بطاقة الجواب الصحيح، وتُحسب درجتك من أول محاولة لكل فقرة.</p>
+
+  <div class="progress-bar">
+    <div class="progress-inner">
+      <span class="count" id="progressCount">أجبت عن ٠ من ٤٠</span>
+      <div class="track"><div class="fill" id="progressFill"></div></div>
+      <span class="live-score" id="liveScore">درجتك: ٠ من ٣٨</span>
+    </div>
+  </div>
+
+  <div id="exam"></div>
+
+  <div id="result" role="status">
+    <div class="score"><span id="scoreNum">٠</span> <small>من ٣٨</small></div>
+    <p class="msg" id="scoreMsg"></p>
+    <div class="breakdown" id="breakdown"></div>
+    <p style="color:var(--muted);font-size:16.5px;margin:16px 0 0">راجع إجاباتك في الأسفل: الأخضر صحيح، والأحمر يحتاج إلى تصحيح، وتظهر الإجابة الصحيحة تحت كل فقرة أخطأت فيها.</p>
+  </div>
+
+  <div class="actions">
+    <button class="submit-btn" id="submitBtn" type="button">تسليم الاختبار وتصحيحه</button>
+    <button class="restart-btn" id="restartBtn" type="button">إعادة الاختبار من جديد</button>
+  </div>
+
+  <footer>انتهت الأسئلة – بالتوفيق والنجاح</footer>
+</div>
+
+<div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h2 id="modalTitle">بقيت فقرات دون إجابة</h2>
+    <p id="modalText"></p>
+    <div class="row">
+      <button class="back" id="modalBackBtn" type="button">العودة للإجابة</button>
+      <button class="go" id="modalGoBtn" type="button">التسليم على أي حال</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var AR = "٠١٢٣٤٥٦٧٨٩";
+function arNum(n){
+  var s = String(n);
+  if (s.indexOf(".5") > -1) s = s.replace(".5","٫٥");
+  return s.replace(/[0-9]/g, function(d){ return AR[+d]; });
+}
+
+/* ---------- بيانات الاختبار (من ورقة الاختبار) ---------- */
+var bank1 = ["النقل السلبي","التكاثر","الصفة السائدة","الساق","المخلوق الحي الدقيق","الخلية","الهضم"];
+var bank4 = ["الهضم","الإخراج","الدوران","النمو"];
+var colB  = ["الخلية","البلاستيدات الخضراء","درجة الحرارة","الجهاز الهيكلي","المشيج المذكر","الإخراج"];
+
+var sections = [
+ { q:1, title:"السؤال الأول", marks:7, groups:[
+   { head:"أولًا: أكمل الجمل التالية باستخدام إحدى الكلمات التالية:", note:"درجة لكل فقرة – اختر المصطلح العلمي المناسب لكل عبارة", bank:bank1, items:[
+     {t:"select", stem:"الصفة الوراثية التي تمنع صفة أخرى من الظهور", options:bank1, answer:"الصفة السائدة"},
+     {t:"select", stem:"الوحدة الأساسية للحياة وأصغر جزء في المخلوق الحي", options:bank1, answer:"الخلية"},
+     {t:"select", stem:"نقل المواد عبر أغشية الخلايا دون الحاجة إلى طاقة", options:bank1, answer:"النقل السلبي"},
+     {t:"select", stem:"التركيب الذي يدعم النبات ويحمل الأوراق", options:bank1, answer:"الساق"},
+     {t:"select", stem:"إنتاج أفراد جديدة من نفس النوع", options:bank1, answer:"التكاثر"},
+     {t:"select", stem:"المخلوق الحي الذي لا يُرى بالعين المجردة", options:bank1, answer:"المخلوق الحي الدقيق"}
+   ]},
+   { head:"ثانيًا: أجب عن السؤال التالي في المكان المخصص:", note:"درجة واحدة", items:[
+     {t:"text", stem:"ما اسم العملية التي تقوم بها النباتات لإنتاج الغذاء وتستخدم فيها ضوء الشمس؟",
+      accept:["البناء الضوئي","التمثيل الضوئي"], answer:"عملية البناء الضوئي"}
+   ]}
+ ]},
+ { q:2, title:"السؤال الثاني", marks:13, groups:[
+   { head:"أولًا: ضع علامة (✓) أو علامة (✗) أمام كل عبارة:", note:"درجة لكل فقرة", items:[
+     {t:"tf", stem:"النسيج هو مجموعة الخلايا المتشابهة التي تؤدي الوظيفة نفسها.", answer:"صح"},
+     {t:"tf", stem:"هناك نوعان من التلقيح هما (التلقيح الذاتي والتلقيح الخلطي).", answer:"صح"},
+     {t:"tf", stem:"الرئتان والأنف من أعضاء الجهاز الهضمي.", answer:"خطأ", why:"الرئتان والأنف من أعضاء الجهاز التنفسي."},
+     {t:"tf", stem:"الانشطار الثنائي نوع من التكاثر الجنسي الذي يحتاج أبوين.", answer:"خطأ", why:"الانشطار الثنائي تكاثر لا جنسي يحتاج أبًا واحدًا فقط."},
+     {t:"tf", stem:"يشتمل الجهاز العصبي في الفقاريات على الدماغ والحبل الشوكي والأعصاب.", answer:"صح"},
+     {t:"tf", stem:"البكتريا والبدائيات مخلوقات وحيدة الخلية.", answer:"صح"}
+   ]},
+   { head:"ثانيًا: ضع رقمًا من العمود (أ) أمام ما يناسبه من العمود (ب):", note:"درجة لكل فقرة – اختر ما يناسب كل عبارة من العمود (ب)", bank:colB, items:[
+     {t:"select", stem:"الخلية الجنسية الذكرية تسمى …", options:colB, answer:"المشيج المذكر"},
+     {t:"select", stem:"العملية المستمرة من النمو والانقسام تسمى دورة …", options:colB, answer:"الخلية"},
+     {t:"select", stem:"تحدث عملية البناء الضوئي في تراكيب تسمى …", options:colB, answer:"البلاستيدات الخضراء"},
+     {t:"select", stem:"أحد أجهزة الجسم يتكون من العظام والأربطة والأوتار …", options:colB, answer:"الجهاز الهيكلي"},
+     {t:"select", stem:"الطيور والثدييات من الحيوانات ثابتة …", options:colB, answer:"درجة الحرارة"}
+   ]},
+   { head:"ثالثًا: الجدول التالي مقارنة بين أنواع الانقسامات في الإنسان، أكمل بكلمة مناسبة:", note:"نصف درجة لكل فقرة", compare:true, items:[
+     {t:"chips", row:"الانقسام المتساوي", col:"عدد الخلايا الناتجة", stem:"الانقسام المتساوي – عدد الخلايا الناتجة (٢ أو ٤)", options:["٢","٤"], answer:"٢", marks:0.5},
+     {t:"chips", row:"الانقسام المتساوي", col:"عدد الانقسامات", stem:"الانقسام المتساوي – عدد الانقسامات (١ أو ٢)", options:["١","٢"], answer:"١", marks:0.5},
+     {t:"chips", row:"الانقسام المنصف", col:"عدد الخلايا الناتجة", stem:"الانقسام المنصف – عدد الخلايا الناتجة (٢ أو ٤)", options:["٢","٤"], answer:"٤", marks:0.5},
+     {t:"chips", row:"الانقسام المنصف", col:"عدد الانقسامات", stem:"الانقسام المنصف – عدد الانقسامات (١ أو ٢)", options:["١","٢"], answer:"٢", marks:0.5}
+   ]}
+ ]},
+ { q:3, title:"السؤال الثالث", marks:10, groups:[
+   { head:"ضع دائرة حول الإجابة الصحيحة لكل مما يلي:", note:"درجة لكل فقرة", items:[
+     {t:"mcq", stem:"المخلوقات الحية التي تتكون أجسامها من خلية واحدة تسمى:", options:["وحيدة الخلية","عديدة الخلايا","نباتات","إنسان"], answer:"وحيدة الخلية"},
+     {t:"mcq", stem:"عدد الكروموسومات الموجودة في الخلية الجنسية (مشيج مذكر أو مشيج مؤنث) بالإنسان:", options:["٥","١٠","١٥","٢٣"], answer:"٢٣"},
+     {t:"mcq", stem:"أول من شاهد الخلية هو:", options:["نيوتن","روبرت هوك","مندل","براون"], answer:"روبرت هوك"},
+     {t:"mcq", stem:"يتكون الماء من الهيدروجين والأكسجين، كيف أُصنّف الماء؟", options:["عنصر","خلية","مركب","عضو"], answer:"مركب"},
+     {t:"mcq", stem:"ما القلب؟", options:["نسيج","عضو","جهاز حيوي","مخلوق حي"], answer:"عضو"},
+     {t:"mcq", stem:"أي مما يلي مركز الطاقة بالخلية:", options:["الفجوات","الثغور","جدار الخلية","الميتوكندريا"], answer:"الميتوكندريا"},
+     {t:"mcq", stem:"انتقال الصفات من جيل إلى آخر يسمى:", options:["الوراثة","الهضم","التنفس","الدوران"], answer:"الوراثة"},
+     {t:"mcq", stem:"دور النحلة في عملية تكاثر نبات مغطى البذور هو:", options:["ناقل الثمار","ناقل الزهور","ملقّح","منتج"], answer:"ملقّح"},
+     {t:"mcq", stem:"المخلوقات الحية التي تستخدم الخياشيم والجلد في تنفسها:", options:["الثدييات","الزواحف","الطيور","البرمائيات"], answer:"البرمائيات"},
+     {t:"mcq", stem:"أي الأجهزة الآتية يوفر القوة اللازمة لتحريك الجسم:", options:["الجهاز العضلي","الجهاز الدوراني","الجهاز الهضمي","الجهاز الإخراجي"], answer:"الجهاز العضلي"}
+   ]}
+ ]},
+ { q:4, title:"السؤال الرابع", marks:8, groups:[
+   { head:"أولًا: ما يلي أمثلة على عمليات حيوية داخل المخلوق الحي، أكمل بكلمة مناسبة:", note:"درجة لكل فقرة", bank:bank4, items:[
+     {t:"select", stem:"عملية يتم فيها ابتلاع الغذاء وتفكيكه إلى أجزاء بسيطة.", options:bank4, answer:"الهضم"},
+     {t:"select", stem:"عملية يتم فيها تخليص الجسم من الفضلات.", options:bank4, answer:"الإخراج"},
+     {t:"select", stem:"حركة المواد المهمة ومنها الأكسجين والجلوكوز داخل الجسم.", options:bank4, answer:"الدوران"}
+   ]},
+   { head:"ثانيًا: تأمل الصورة التالية ثم اختر الإجابة عن السؤال التالي:", note:"درجة واحدة", items:[
+     {t:"mcq", figure:"lungs", stem:"ما الجهاز الذي يمثله الشكل السابق؟",
+      options:["الجهاز الدوراني","الجهاز التنفسي","الجهاز العصبي","الهضمي"], answer:"الجهاز التنفسي"}
+   ]},
+   { head:"ثالثًا: الجدول التالي بعض الصفات في الإنسان أو الحيوان، أكمل بكلمة مناسبة:", note:"درجة لكل فقرة – نوع الصفة (مكتسبة أو موروثة)", items:[
+     {t:"chips", stem:"بناء الطائر عشه – صفة …", options:["مكتسبة","موروثة"], answer:"موروثة"},
+     {t:"chips", stem:"لون الشعر في الإنسان – صفة …", options:["مكتسبة","موروثة"], answer:"موروثة"},
+     {t:"chips", stem:"لعب الدولفين بالكرة – صفة …", options:["مكتسبة","موروثة"], answer:"مكتسبة"},
+     {t:"chips", stem:"لون العيون في الإنسان – صفة …", options:["مكتسبة","موروثة"], answer:"موروثة"}
+   ]}
+ ]}
+];
+
+var TOTAL_ITEMS = 0, TOTAL_MARKS = 0;
+sections.forEach(function(s){ TOTAL_MARKS += s.marks; s.groups.forEach(function(g){ TOTAL_ITEMS += g.items.length; }); });
+
+var lungsSVG =
+ '<svg viewBox="0 0 360 220" role="img" aria-label="رسم للرئتين والقصبة الهوائية" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' +
+ '<path d="M168 18 v52 M192 18 v52"/>' +
+ '<path d="M168 30 h24 M168 44 h24 M168 58 h24" stroke-width="2.5"/>' +
+ '<path d="M180 70 C168 84 152 92 132 96 M180 70 C192 84 208 92 228 96"/>' +
+ '<path d="M132 96 C96 100 62 118 52 152 C44 180 58 202 88 204 C118 206 146 196 152 172 C156 148 152 112 132 96 Z"/>' +
+ '<path d="M228 96 C264 100 298 118 308 152 C316 180 302 202 272 204 C242 206 214 196 208 172 C204 148 208 112 228 96 Z"/>' +
+ '<path d="M132 104 C118 122 108 140 100 162 M118 128 C104 132 92 140 84 152 M110 148 C98 154 90 164 86 176" stroke-width="2.2"/>' +
+ '<path d="M228 104 C242 122 252 140 260 162 M242 128 C256 132 268 140 276 152 M250 148 C262 154 270 164 274 176" stroke-width="2.2"/>' +
+ '</svg>';
+
+var examEl = document.getElementById("exam");
+var allItems = [];   // {data, section, el, getValue, controls[]}
+var submitted = false;
+
+function el(tag, cls, text){
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function buildItem(item, section, numInGroup){
+  var box = el("div","item");
+  if (item.figure === "lungs"){
+    var fig = el("div","figure"); fig.innerHTML = lungsSVG; box.appendChild(fig);
+  }
+  var stem = el("p","stem");
+  var num = el("span","num", arNum(numInGroup));
+  stem.appendChild(num);
+  stem.appendChild(document.createTextNode(item.stem));
+  box.appendChild(stem);
+
+  var rec = { data:item, section:section, el:box, value:"", controls:[], firstCorrect:null };
+
+  if (item.t === "select"){
+    var sel = document.createElement("select");
+    sel.setAttribute("aria-label", item.stem);
+    var ph = document.createElement("option");
+    ph.value = ""; ph.textContent = "— اختر الإجابة —";
+    sel.appendChild(ph);
+    item.options.forEach(function(o){
+      var op = document.createElement("option"); op.value = o; op.textContent = o; sel.appendChild(op);
+    });
+    sel.addEventListener("change", function(){ rec.value = sel.value; if (rec.value) applyFeedback(rec); else clearFeedback(rec); updateProgress(); });
+    box.appendChild(sel); rec.controls.push(sel); rec.input = sel;
+  }
+  else if (item.t === "text"){
+    var inp = document.createElement("input");
+    inp.type = "text"; inp.placeholder = "اكتب إجابتك هنا";
+    inp.setAttribute("aria-label", item.stem);
+    inp.addEventListener("input", function(){ rec.value = inp.value.trim(); if (!rec.value) clearFeedback(rec); });
+    function commitText(){ rec.value = inp.value.trim(); if (rec.value){ applyFeedback(rec); updateProgress(); } }
+    inp.addEventListener("blur", commitText);
+    inp.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); commitText(); } });
+    var row = el("div","text-row");
+    var checkBtn = el("button","check-btn","تحقق");
+    checkBtn.type = "button";
+    checkBtn.addEventListener("click", function(){ if (!inp.value.trim()){ inp.focus(); return; } commitText(); });
+    row.appendChild(inp); row.appendChild(checkBtn);
+    box.appendChild(row); rec.controls.push(inp); rec.controls.push(checkBtn); rec.input = inp;
+  }
+  else {
+    var opts = (item.t === "tf") ? ["صح","خطأ"] : item.options;
+    var grid = el("div","opts" + (opts.length === 2 ? " two" : ""));
+    opts.forEach(function(o){
+      var b = el("button","opt", item.t === "tf" ? (o === "صح" ? "✓ صح" : "✗ خطأ") : o);
+      b.type = "button"; b.dataset.value = o;
+      b.setAttribute("aria-pressed","false");
+      b.addEventListener("click", function(){
+        if (submitted) return;
+        rec.value = o;
+        grid.querySelectorAll(".opt").forEach(function(x){
+          x.classList.toggle("selected", x === b);
+          x.setAttribute("aria-pressed", x === b ? "true" : "false");
+        });
+        applyFeedback(rec);
+        updateProgress();
+      });
+      grid.appendChild(b); rec.controls.push(b);
+    });
+    box.appendChild(grid); rec.grid = grid;
+  }
+
+  var verdict = el("div","verdict");
+  box.appendChild(verdict); rec.verdict = verdict;
+  allItems.push(rec);
+  return box;
+}
+
+sections.forEach(function(s){
+  var sec = el("section","q");
+  var head = el("div","q-head");
+  head.appendChild(el("span","q-badge", s.title));
+  head.appendChild(el("span","q-marks", arNum(s.marks) + " درجات"));
+  sec.appendChild(head);
+
+  s.groups.forEach(function(g){
+    sec.appendChild(el("div","sub-head", g.head));
+    if (g.note) sec.appendChild(el("p","sub-note", g.note));
+    if (g.bank){
+      var wb = el("div","wordbank");
+      g.bank.forEach(function(w){ wb.appendChild(el("span", null, w)); });
+      sec.appendChild(wb);
+    }
+    if (g.compare){
+      var table = el("table","compare");
+      var thead = el("thead"); var hrow = el("tr");
+      ["نوع الانقسام","عدد الخلايا الناتجة (٢ أو ٤)","عدد الانقسامات (١ أو ٢)"].forEach(function(h){
+        hrow.appendChild(el("th", null, h));
+      });
+      thead.appendChild(hrow); table.appendChild(thead);
+      var tbody = el("tbody");
+      ["الانقسام المتساوي","الانقسام المنصف"].forEach(function(rowName){
+        var tr = el("tr");
+        tr.appendChild(el("td","row-name", rowName));
+        g.items.filter(function(it){ return it.row === rowName; }).forEach(function(it){
+          var td = el("td");
+          var box = buildItem(it, s, g.items.indexOf(it) + 1);
+          box.querySelector(".stem").style.display = "none";
+          box.style.margin = "0"; box.style.padding = "4px";
+          td.appendChild(box); tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody); sec.appendChild(table);
+    } else {
+      g.items.forEach(function(it, i){ sec.appendChild(buildItem(it, s, i + 1)); });
+    }
+  });
+  examEl.appendChild(sec);
+});
+
+function normalizeAr(s){
+  return s.replace(/[ً-ٰٟ]/g,"")
+          .replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
+          .replace(/\s+/g," ").trim();
+}
+function isCorrect(rec){
+  var v = rec.value;
+  if (!v) return false;
+  if (rec.data.t === "text"){
+    var nv = normalizeAr(v);
+    return rec.data.accept.some(function(a){ return nv.indexOf(normalizeAr(a)) > -1; });
+  }
+  return v === rec.data.answer;
+}
+
+function clearFeedback(rec){
+  rec.el.classList.remove("correct","wrong");
+  rec.verdict.textContent = "";
+  if (rec.grid) rec.grid.querySelectorAll(".opt").forEach(function(b){ b.classList.remove("is-answer"); });
+}
+function applyFeedback(rec){
+  var ok = isCorrect(rec);
+  if (rec.firstCorrect === null) rec.firstCorrect = ok;
+  rec.el.classList.remove("correct","wrong");
+  rec.el.classList.add(ok ? "correct" : "wrong");
+  if (rec.grid){
+    rec.grid.querySelectorAll(".opt").forEach(function(b){
+      b.classList.toggle("is-answer", !ok && b.dataset.value === rec.data.answer);
+    });
+  }
+  if (ok){
+    rec.verdict.textContent = rec.firstCorrect
+      ? "✓ إجابة صحيحة، أحسنت!"
+      : "✓ أحسنت، هذه هي الإجابة الصحيحة (درجة الفقرة حُسبت من محاولتك الأولى).";
+  } else {
+    var msg = "✗ إجابة غير صحيحة. الجواب الصحيح: " + rec.data.answer;
+    if (rec.data.why) msg += " – " + rec.data.why;
+    if (rec.firstCorrect) msg += " (درجتك محفوظة من محاولتك الأولى الصحيحة).";
+    rec.verdict.textContent = msg;
+  }
+}
+function liveScoreTotal(){
+  var t = 0;
+  allItems.forEach(function(r){ if (r.firstCorrect) t += (r.data.marks || 1); });
+  return t;
+}
+
+var progressCount = document.getElementById("progressCount");
+var progressFill = document.getElementById("progressFill");
+function updateProgress(){
+  var done = allItems.filter(function(r){ return r.firstCorrect !== null; }).length;
+  progressCount.textContent = "أجبت عن " + arNum(done) + " من " + arNum(TOTAL_ITEMS);
+  progressFill.style.width = (TOTAL_ITEMS ? (done / TOTAL_ITEMS * 100) : 0) + "%";
+  document.getElementById("liveScore").textContent = "درجتك: " + arNum(liveScoreTotal()) + " من " + arNum(TOTAL_MARKS);
+  return done;
+}
+updateProgress();
+
+var modalBack = document.getElementById("modalBack");
+document.getElementById("submitBtn").addEventListener("click", function(){
+  var done = updateProgress();
+  if (done < TOTAL_ITEMS){
+    document.getElementById("modalText").textContent =
+      "أجبت عن " + arNum(done) + " من " + arNum(TOTAL_ITEMS) + " فقرة، وبقيت " +
+      arNum(TOTAL_ITEMS - done) + " فقرة دون إجابة ستُحسب خطأ. هل تريد التسليم الآن؟";
+    modalBack.classList.add("open");
+  } else {
+    grade();
+  }
+});
+document.getElementById("modalBackBtn").addEventListener("click", function(){ modalBack.classList.remove("open"); });
+document.getElementById("modalGoBtn").addEventListener("click", function(){ modalBack.classList.remove("open"); grade(); });
+modalBack.addEventListener("click", function(e){ if (e.target === modalBack) modalBack.classList.remove("open"); });
+
+function grade(){
+  submitted = true;
+  var perSection = {};
+  sections.forEach(function(s){ perSection[s.q] = 0; });
+  var total = 0;
+
+  allItems.forEach(function(rec){
+    var marks = rec.data.marks || 1;
+    var ok = isCorrect(rec);
+    if (rec.firstCorrect){ total += marks; perSection[rec.section.q] += marks; }
+    rec.el.classList.remove("correct","wrong");
+    rec.el.classList.add(ok ? "correct" : "wrong");
+    if (ok && rec.firstCorrect){
+      rec.verdict.textContent = "✓ إجابة صحيحة (" + arNum(marks) + " درجة)";
+    } else if (ok){
+      rec.verdict.textContent = "✓ إجابة صحيحة الآن، لكن درجة الفقرة حُسبت من محاولتك الأولى فلم تُحتسب.";
+    } else {
+      var msg = rec.firstCorrect === null ? "✗ لم تُجب عن هذه الفقرة. " : "✗ إجابة غير صحيحة. ";
+      msg += "الجواب الصحيح: " + rec.data.answer;
+      if (rec.data.why) msg += " – " + rec.data.why;
+      if (rec.firstCorrect) msg += " (درجتك محفوظة من محاولتك الأولى الصحيحة).";
+      rec.verdict.textContent = msg;
+    }
+    rec.controls.forEach(function(c){ c.disabled = true; });
+    if (rec.grid){
+      rec.grid.querySelectorAll(".opt").forEach(function(b){
+        if (b.dataset.value === rec.data.answer) b.classList.add("is-answer");
+      });
+    }
+  });
+
+  var name = document.getElementById("studentName").value.trim();
+  document.getElementById("scoreNum").textContent = arNum(total);
+  var ratio = total / TOTAL_MARKS;
+  var praise = ratio >= 0.9 ? "ممتاز! أحسنت يا بطل 🌟"
+             : ratio >= 0.75 ? "جيد جدًا، واصل التقدم 👏"
+             : ratio >= 0.5 ? "جيد، راجع أخطاءك وستتحسن أكثر 💪"
+             : "لا بأس، راجع الإجابات الصحيحة وحاول مرة أخرى 📚";
+  document.getElementById("scoreMsg").textContent = (name ? name + "، " : "") + praise;
+
+  var bd = document.getElementById("breakdown");
+  bd.innerHTML = "";
+  sections.forEach(function(s){
+    var cell = el("div","cell");
+    cell.appendChild(el("b", null, arNum(perSection[s.q]) + " / " + arNum(s.marks)));
+    cell.appendChild(el("span", null, s.title));
+    bd.appendChild(cell);
+  });
+
+  var result = document.getElementById("result");
+  result.style.display = "block";
+  document.getElementById("submitBtn").style.display = "none";
+  document.getElementById("restartBtn").style.display = "block";
+  result.scrollIntoView({ behavior:"smooth", block:"center" });
+}
+
+document.getElementById("restartBtn").addEventListener("click", function(){
+  submitted = false;
+  allItems.forEach(function(rec){
+    rec.value = "";
+    rec.firstCorrect = null;
+    rec.el.classList.remove("correct","wrong");
+    rec.verdict.textContent = "";
+    rec.controls.forEach(function(c){
+      c.disabled = false;
+      if (c.classList.contains("opt")){ c.classList.remove("selected","is-answer"); c.setAttribute("aria-pressed","false"); }
+    });
+    if (rec.input) rec.input.value = "";
+  });
+  document.getElementById("result").style.display = "none";
+  document.getElementById("submitBtn").style.display = "block";
+  document.getElementById("restartBtn").style.display = "none";
+  updateProgress();
+  window.scrollTo({ top:0, behavior:"smooth" });
+});
+})();
+</script>
+</body>
+</html>
