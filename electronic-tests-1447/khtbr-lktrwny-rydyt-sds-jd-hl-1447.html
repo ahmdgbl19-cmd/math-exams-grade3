@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>اختبار إلكتروني رياضيات سادس – جدة 1447</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#f4f6f5; --card:#ffffff; --ink:#17251f; --muted:#5b6b63;
+  --line:#dce5e0; --brand:#0c6b58; --brand-ink:#ffffff; --brand-soft:#e2f0eb;
+  --ok:#177245; --ok-bg:#e3f3e9; --bad:#b3352b; --bad-bg:#fbe9e7;
+  --opt-bg:#fbfcfc; --shadow:0 1px 3px rgba(20,40,32,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#101613; --card:#1a211d; --ink:#e8efeb; --muted:#9db0a6;
+    --line:#2c3831; --brand:#2ea583; --brand-ink:#08130f; --brand-soft:#1d322a;
+    --ok:#4cc38a; --ok-bg:#17301f; --bad:#ff8a7a; --bad-bg:#3a1e1a;
+    --opt-bg:#151c18; --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;
+  font-size:17px;line-height:1.75}
+.wrap{max-width:880px;margin:0 auto;padding:18px 14px 140px}
+header.exam{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:20px 20px 16px;box-shadow:var(--shadow)}
+header.exam h1{font-size:1.45rem;margin:0 0 4px;line-height:1.5}
+header.exam .sub{color:var(--muted);margin:0;font-size:.98rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.meta span{background:var(--brand-soft);border-radius:999px;padding:3px 13px;font-size:.92rem;font-weight:600}
+.name-row{margin-top:16px;display:flex;flex-direction:column;gap:6px}
+.name-row label{font-weight:700}
+.name-row input{font:inherit;padding:11px 14px;border:1.5px solid var(--line);
+  border-radius:12px;background:var(--opt-bg);color:var(--ink);min-height:48px}
+.name-row input:focus{outline:2px solid var(--brand);outline-offset:1px}
+.name-err{color:var(--bad);font-size:.93rem;display:none;margin:0}
+.topbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 2px 8px;margin-top:6px}
+.progress-line{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;
+  gap:2px 14px;font-size:.95rem;color:var(--muted);font-weight:600}
+.progress-line b{color:var(--ink)}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;width:0;background:var(--brand);border-radius:99px;transition:width .35s ease}
+section.block{margin-top:26px}
+section.block>h2{font-size:1.22rem;margin:0 0 2px;line-height:1.6}
+section.block>.hint{color:var(--muted);margin:0 0 14px;font-size:.97rem}
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:16px 18px 18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.q-head{display:flex;gap:10px;align-items:flex-start}
+.q-num{flex:0 0 auto;background:var(--brand);color:var(--brand-ink);font-weight:700;
+  min-width:34px;height:34px;border-radius:10px;display:grid;place-items:center;padding:0 6px;margin-top:2px}
+.q-text{font-weight:600;font-size:1.06rem}
+.q-text p{margin:0}
+.extra{margin:12px 0 4px;display:flex;justify-content:center;overflow-x:auto}
+.opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
+@media (max-width:560px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{display:flex;align-items:center;gap:10px;text-align:right;font:inherit;
+  background:var(--opt-bg);color:var(--ink);border:1.5px solid var(--line);
+  border-radius:13px;padding:11px 14px;cursor:pointer;min-height:52px;width:100%}
+.opt .letter{flex:0 0 auto;width:30px;height:30px;border-radius:50%;
+  border:1.5px solid var(--muted);display:grid;place-items:center;font-weight:700;font-size:.95rem;color:var(--muted)}
+.opt:hover{border-color:var(--brand)}
+.opt.sel{border-color:var(--brand);background:var(--brand-soft)}
+.opt.sel .letter{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.opt:disabled{cursor:default}
+.opt.correct{border-color:var(--ok);background:var(--ok-bg)}
+.opt.correct .letter{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt.wrong .letter{background:var(--bad);border-color:var(--bad);color:#fff}
+.tf-opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px;max-width:420px}
+.why{display:none;margin-top:14px;border-radius:12px;padding:11px 15px;font-size:.99rem;
+  border:1.5px solid transparent}
+.why.show{display:block}
+.why.ok{background:var(--ok-bg);border-color:var(--ok)}
+.why.bad{background:var(--bad-bg);border-color:var(--bad)}
+.why .verdict{font-weight:700}
+.why .verdict.ans{display:block;font-size:1.06rem;margin-bottom:2px}
+.q.correct-card{border-color:var(--ok)}
+.q.wrong-card{border-color:var(--bad)}
+.instant-note{margin-top:14px;background:var(--brand-soft);border-radius:12px;
+  padding:10px 15px;font-weight:600}
+.instant-note .g{color:var(--ok);font-weight:700}
+.instant-note .r{color:var(--bad);font-weight:700}
+.final-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:stretch}
+.final-row label{font-weight:700;align-self:center}
+.final-input{flex:1 1 140px;min-width:0;width:100%;font:inherit;padding:11px 14px;min-height:52px;
+  border:1.5px solid var(--line);border-radius:12px;background:var(--opt-bg);color:var(--ink)}
+.final-input:focus{outline:2px solid var(--brand);outline-offset:1px}
+.final-input.ok{border-color:var(--ok);background:var(--ok-bg)}
+.final-input.bad{border-color:var(--bad);background:var(--bad-bg)}
+.check-btn{font:inherit;font-weight:700;min-height:52px;padding:10px 22px;cursor:pointer;
+  border-radius:12px;border:1.5px solid var(--brand);background:var(--brand);color:var(--brand-ink)}
+.check-btn:disabled{opacity:.45;cursor:default}
+.check-err{color:var(--bad);font-size:.93rem;display:none;margin:8px 0 0;font-weight:600}
+.freq-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+@media (max-width:560px){.freq-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.freq-grid label{display:flex;flex-direction:column;gap:5px;font-weight:600;min-width:0}
+.freq-grid .final-input{flex:none;min-width:0;width:100%;height:52px;text-align:center}
+.cap-note{color:var(--bad);font-size:.93rem;font-weight:600;display:none}
+.grade-btns button:disabled{opacity:.35;cursor:default}
+table.data{border-collapse:collapse;background:var(--opt-bg);font-size:1rem}
+table.data th,table.data td{border:1px solid var(--line);padding:6px 16px;text-align:center}
+@media (max-width:560px){table.data{font-size:.92rem}table.data th,table.data td{padding:5px 8px}}
+table.data th{background:var(--brand-soft);font-weight:700}
+table.data caption{font-weight:700;padding-bottom:6px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;
+  margin:0 3px;line-height:1.25;font-size:.92em}
+.fr>span:first-child{border-bottom:1.6px solid currentColor;padding:0 5px}
+.fr>span:last-child{padding:0 5px}
+.mix{display:inline-flex;align-items:center;gap:2px;vertical-align:middle}
+.expr{unicode-bidi:isolate;direction:ltr;display:inline-block;font-weight:600}
+bdi.num{unicode-bidi:isolate;direction:ltr;display:inline-block}
+sup{font-size:.72em}
+.pattern{display:flex;align-items:flex-end;gap:34px;padding:4px}
+.pattern figure{margin:0;text-align:center}
+.pattern figcaption{margin-top:5px;font-weight:700}
+.sqgrid{display:grid;border:2px solid var(--ink)}
+.sqgrid i{border:1px solid var(--ink);display:block}
+.rect-demo{width:min(300px,72vw);height:64px;background:var(--brand-soft);
+  border:2px solid var(--brand);border-radius:4px;position:relative}
+.rect-demo .w{position:absolute;top:-32px;right:0;left:0;text-align:center;font-weight:700}
+.rect-demo .h{position:absolute;top:50%;transform:translateY(-50%);inset-inline-start:-66px;font-weight:700;white-space:nowrap}
+.containers{display:flex;gap:26px;align-items:flex-end;flex-wrap:wrap;justify-content:center}
+.container{text-align:center;font-weight:600;line-height:1.5}
+.container .vessel{margin:0 auto 6px;border:2.5px solid var(--brand);
+  background:var(--brand-soft);border-radius:8px 8px 12px 12px}
+textarea{width:100%;font:inherit;color:var(--ink);background:var(--opt-bg);
+  border:1.5px solid var(--line);border-radius:13px;padding:12px 14px;margin-top:14px;
+  min-height:96px;resize:vertical}
+textarea:focus{outline:2px solid var(--brand);outline-offset:1px}
+.draw-note{margin-top:14px;background:var(--brand-soft);border-radius:12px;padding:11px 15px}
+.model{display:none;margin-top:14px;background:var(--ok-bg);border:1.5px solid var(--ok);
+  border-radius:12px;padding:13px 16px}
+.model.show{display:block}
+.model.bad{background:var(--bad-bg);border-color:var(--bad)}
+.model h3{margin:0 0 4px;font-size:1.05rem;color:var(--ok)}
+.model.bad h3{color:var(--bad)}
+.model p{margin:0}
+.self-grade{display:none;margin-top:14px;align-items:center;gap:10px;flex-wrap:wrap}
+.self-grade.show{display:flex}
+.self-grade .lbl{font-weight:700}
+.grade-btns{display:flex;gap:8px}
+.grade-btns button{font:inherit;font-weight:700;min-width:52px;min-height:46px;
+  border-radius:12px;border:1.5px solid var(--line);background:var(--opt-bg);
+  color:var(--ink);cursor:pointer;padding:6px 14px}
+.grade-btns button.sel{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.bottombar{position:fixed;inset-inline:0;bottom:0;z-index:30;background:var(--card);
+  border-top:1px solid var(--line);
+  padding:12px 14px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.bottombar .inner{max-width:880px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;border-radius:13px;cursor:pointer;min-height:52px;
+  padding:10px 26px;border:1.5px solid var(--brand)}
+.btn.primary{background:var(--brand);color:var(--brand-ink);flex:1;min-width:180px}
+.btn.ghost{background:transparent;color:var(--brand)}
+.confirm-msg{flex:1 1 100%;font-weight:600;color:var(--bad);display:none;margin:0}
+.result{display:none;background:var(--card);border:2px solid var(--brand);
+  border-radius:18px;padding:22px;margin-top:28px;text-align:center;box-shadow:var(--shadow)}
+.result.show{display:block}
+.result h2{margin:0 0 6px;font-size:1.3rem}
+.result .score{font-size:2.6rem;font-weight:700;color:var(--brand);line-height:1.3}
+.result .breakdown{color:var(--muted);margin:4px 0 0}
+.result .grade-word{font-weight:700;font-size:1.1rem;margin:0}
+svg.chart{max-width:100%;height:auto}
+svg.chart text{font-family:inherit;fill:var(--ink)}
+footer.note{color:var(--muted);text-align:center;margin-top:30px;font-size:.93rem}
+</style>
+</head>
+<body><a href="index.html" style="position:fixed;top:12px;inset-inline-start:12px;z-index:99999;background:#1d4ed8;color:#fff;padding:10px 18px;border-radius:999px;font-family:inherit;font-size:16px;font-weight:700;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)">🏠 الرئيسية</a>
+<div class="wrap">
+
+<header class="exam">
+  <h1>اختبار نهاية الفصل الدراسي الأول – رياضيات الصف السادس</h1>
+  <p class="sub">الإدارة العامة للتعليم بمحافظة جدة · نموذج (٦٠١) · العام الدراسي ١٤٤٧هـ</p>
+  <div class="meta">
+    <span>المادة: رياضيات</span><span>الصف: السادس الابتدائي</span>
+    <span>الدرجة الكلية: ٤٠</span><span>الزمن: ساعتان ونصف</span>
+  </div>
+  <p class="instant-note">التصحيح فوري أولًا بأول: إجابتك <span class="g">الصحيحة تتلون بالأخضر</span>، و<span class="r">الخاطئة تتلون بالأحمر</span> وتظهر لك بطاقة فيها الجواب الصحيح. تُحسب الدرجة من أول محاولة، ففكّر جيدًا قبل الاختيار أو التحقق.</p>
+  <div class="name-row">
+    <label for="studentName">اسم الطالب/ة رباعيًا</label>
+    <input id="studentName" type="text" autocomplete="name" placeholder="اكتب اسمك هنا">
+    <p class="name-err" id="nameErr">فضلًا اكتب اسمك قبل تسليم الاختبار.</p>
+  </div>
+</header>
+
+<div class="topbar" aria-live="polite">
+  <div class="progress-line"><span>تقدّمك في الحل</span><span><b id="answeredCount">٠</b> من ٣٥ سؤالًا</span><span>نقاطك حتى الآن: <b id="liveScore">٠</b> / ٤٠</span></div>
+  <div class="bar"><i id="progressFill"></i></div>
+</div>
+
+<section class="block">
+  <h2>السؤال الأول: اختر الإجابة الصحيحة لكل مما يلي</h2>
+  <p class="hint">٢٠ فقرة × درجة واحدة = ٢٠ درجة · تُصحَّح كل فقرة فور اختيارها</p>
+  <div id="mcqList"></div>
+</section>
+
+<section class="block">
+  <h2>السؤال الثاني: ضع كلمة «صح» أمام العبارة الصحيحة، وكلمة «خطأ» أمام العبارة الخاطئة</h2>
+  <p class="hint">١٠ عبارات × درجة واحدة = ١٠ درجات · تُصحَّح كل عبارة فور اختيارها</p>
+  <div id="tfList"></div>
+</section>
+
+<section class="block">
+  <h2>السؤال الثالث: أجب على الأسئلة التالية</h2>
+  <p class="hint">٥ أسئلة × درجتين = ١٠ درجات · اكتب خطوات حلك أولًا، ثم أدخل جوابك النهائي واضغط «تحقق من الإجابة» ليُصحَّح فورًا، وسؤال الرسم يُرسم على ورقة خارجية ثم تُدخل عدد العلامات</p>
+  <div id="essayList"></div>
+</section>
+
+<div class="result" id="resultBox" aria-live="polite">
+  <h2 id="resultTitle">نتيجتك</h2>
+  <div class="score"><span id="totalScore">٠</span> / ٤٠</div>
+  <p class="grade-word" id="gradeWord"></p>
+  <p class="breakdown" id="breakdown"></p>
+  <p class="breakdown" id="selfGradeHint">بقيت أسئلة مقالية تحققتَ منها ولم تقيّم خطواتك فيها بعد؛ قارن خطواتك بالنموذج الظاهر أسفل كل سؤال وامنح نفسك الدرجة المستحقة لتكتمل درجتك النهائية.</p>
+</div>
+
+<footer class="note">مع تمنياتنا لكم بالتوفيق والنجاح</footer>
+</div>
+
+<div class="bottombar">
+  <div class="inner">
+    <p class="confirm-msg" id="confirmMsg"></p>
+    <button class="btn ghost" id="retryBtn" style="display:none">إعادة الاختبار</button>
+    <button class="btn primary" id="submitBtn">تسليم الاختبار</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+var AR = "٠١٢٣٤٥٦٧٨٩";
+function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return AR[+d]; }); }
+function fr(a,b){ return '<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>'; }
+function mix(w,a,b){ return '<span class="mix">'+w+fr(a,b)+'</span>'; }
+function ex(s){ return '<span class="expr">'+s+'</span>'; }
+
+function sq(n,size){
+  var cells=""; for(var i=0;i<n*n;i++) cells+='<i style="width:'+size+'px;height:'+size+'px"></i>';
+  return '<div class="sqgrid" style="grid-template-columns:repeat('+n+','+size+'px)">'+cells+'</div>';
+}
+var patternExtra =
+ '<div class="extra"><div class="pattern">' +
+ '<figure>'+sq(1,34)+'<figcaption>١</figcaption></figure>' +
+ '<figure>'+sq(2,30)+'<figcaption>٤</figcaption></figure>' +
+ '<figure>'+sq(3,27)+'<figcaption>٩</figcaption></figure>' +
+ '</div></div>';
+
+var ageTable =
+ '<div class="extra"><table class="data"><tr><th>عُمر أنس بالسنوات (س)</th><th>عُمر محمد بالسنوات (ص)</th></tr>' +
+ '<tr><td>٥</td><td>١٠</td></tr><tr><td>٦</td><td>١١</td></tr>' +
+ '<tr><td>٧</td><td>١٢</td></tr><tr><td>٨</td><td>١٣</td></tr></table></div>';
+
+function barChart(){
+  var data=[["القرد",15],["الزرافة",10],["الذئب",5],["الحصان",20],["الأرنب",5]];
+  var W=430,H=252,base=205,top=36,max=25;
+  var s='<div class="extra"><svg class="chart" viewBox="0 0 '+W+' '+H+'" width="'+W+'" role="img" aria-label="تمثيل بالأعمدة لمتوسط عمر بعض الحيوانات">';
+  s+='<text x="'+(W/2)+'" y="20" text-anchor="middle" font-size="16" font-weight="700">متوسط العمر لبعض الحيوانات</text>';
+  for(var v=0;v<=25;v+=5){
+    var y=base-(v/max)*(base-top);
+    s+='<line x1="54" x2="'+(W-14)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/>';
+    s+='<text x="46" y="'+(y+5)+'" text-anchor="end" font-size="14">'+ar(v)+'</text>';
+  }
+  s+='<text x="16" y="'+((base+top)/2)+'" text-anchor="middle" font-size="13" transform="rotate(-90 16 '+((base+top)/2)+')">متوسط العمر (بالسنوات)</text>';
+  var slot=(W-82)/data.length;
+  data.forEach(function(d,i){
+    var x=64+i*slot, h=(d[1]/max)*(base-top);
+    s+='<rect x="'+(x+7)+'" y="'+(base-h)+'" width="'+(slot-14)+'" height="'+h+'" fill="var(--brand)" opacity="0.75" rx="3"/>';
+    s+='<text x="'+(x+slot/2)+'" y="'+(base+22)+'" text-anchor="middle" font-size="15">'+d[0]+'</text>';
+  });
+  s+='<text x="'+(W/2)+'" y="'+(H-2)+'" text-anchor="middle" font-size="14" font-weight="700">الحيوان</text>';
+  return s+'</svg></div>';
+}
+
+var raceTable =
+ '<div class="extra"><table class="data"><tr><th>المتسابق</th><th>الزمن (بالثانية)</th></tr>' +
+ '<tr><td>عمر</td><td><bdi class="num">١٥٫٢٥</bdi></td></tr>' +
+ '<tr><td>سالم</td><td><bdi class="num">١٤٫٩٠</bdi></td></tr>' +
+ '<tr><td>سامي</td><td><bdi class="num">١٤٫٩٢</bdi></td></tr>' +
+ '<tr><td>أحمد</td><td><bdi class="num">١٤٫٦٨</bdi></td></tr></table></div>';
+
+var rectExtra =
+ '<div class="extra" style="padding-top:36px;padding-inline-start:72px"><div class="rect-demo">' +
+ '<span class="w"><bdi class="num">١٣٫٧</bdi> سم</span><span class="h">٣ سم</span></div></div>';
+
+var rainTable =
+ '<div class="extra"><table class="data"><caption>المعدل الشهري لكميات الأمطار (ملم)</caption>' +
+ '<tr><th>الشهر</th><th>نوفمبر</th><th>ديسمبر</th><th>يناير</th><th>فبراير</th></tr>' +
+ '<tr><th>المدينة س</th><td>'+mix("٤","١","٣")+'</td><td>'+mix("٣","٢","٥")+'</td><td>'+mix("٤","٤","٥")+'</td><td>'+mix("٣","١","٢")+'</td></tr></table></div>';
+
+var containersExtra =
+ '<div class="extra"><div class="containers">' +
+ '<div class="container"><div class="vessel" style="width:74px;height:104px"></div>عبوة ماء<br><bdi class="num">٢</bdi> ل</div>' +
+ '<div class="container"><div class="vessel" style="width:56px;height:88px"></div>عبوة حليب<br><bdi class="num">١٫٥</bdi> ل</div>' +
+ '<div class="container"><div class="vessel" style="width:38px;height:62px"></div>عبوة عصير<br><bdi class="num">٣٠٠</bdi> مل</div>' +
+ '</div></div>';
+
+function salesChart(){
+  var pts=[["يناير",2000],["فبراير",1000],["مارس",1850],["أبريل",2050],["مايو",2250]];
+  var W=440,H=272,base=224,top=42,left=62,right=W-20,max=3000;
+  var s='<div class="extra"><svg class="chart" viewBox="0 0 '+W+' '+H+'" width="'+W+'" role="img" aria-label="تمثيل بالخطوط للمبيعات الشهرية">';
+  s+='<text x="'+(W/2)+'" y="22" text-anchor="middle" font-size="16" font-weight="700">المبيعات الشهرية</text>';
+  for(var v=0;v<=3000;v+=500){
+    var y=base-(v/max)*(base-top);
+    s+='<line x1="'+left+'" x2="'+right+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/>';
+    s+='<text x="'+(left-7)+'" y="'+(y+5)+'" text-anchor="end" font-size="13">'+ar(v)+'</text>';
+  }
+  s+='<text x="15" y="'+((base+top)/2)+'" text-anchor="middle" font-size="13" transform="rotate(-90 15 '+((base+top)/2)+')">المبيعات</text>';
+  var slot=(right-left)/(pts.length-1), coords=[];
+  pts.forEach(function(p,i){
+    var x=left+i*slot, y=base-(p[1]/max)*(base-top);
+    coords.push(x+","+y);
+    s+='<text x="'+x+'" y="'+(base+26)+'" text-anchor="middle" font-size="14">'+p[0]+'</text>';
+  });
+  s+='<polyline points="'+coords.join(" ")+'" fill="none" stroke="var(--brand)" stroke-width="2.5" stroke-dasharray="6 4"/>';
+  pts.forEach(function(p,i){
+    var x=left+i*slot, y=base-(p[1]/max)*(base-top);
+    s+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="var(--brand)"/>';
+  });
+  return s+'</svg></div>';
+}
+
+var MCQ = [
+ {q:"إذا استمر نمط الأشكال المجاورة، فأيُّ القيم التالية تمثل الشكل السابع؟", extra:patternExtra,
+  opts:[ex("٧<sup>١</sup>"),ex("٧<sup>٢</sup>"),ex("٧<sup>٣</sup>"),ex("٧<sup>٧</sup>")], ans:1,
+  why:"عدد المربعات في كل شكل هو مربع رقمه: ١، ٤، ٩، … فالشكل السابع فيه ٧ × ٧ = ٤٩ مربعًا، أي ٧<sup>٢</sup>."},
+ {q:"مع سعاد ٣٠ قطعة كيك قدمتها لصديقاتها في الفصل، أعطت ٣ صديقات ٤ قطع لكل واحدة، وأعطت ٥ صديقات قطعتين لكل واحدة، وبقي معها ٨ قطع. أيُّ عبارة رياضية تُمثِّل ذلك؟",
+  opts:[ex("٣ × ٤ + ٥ × ٢ + ٨"),ex("٣ × ٥ + ٤ × ٢ + ٨"),ex("٥ × ٢ + ٢ × ٨ + ٤"),ex("٣ × ٤ + ٥ × ٢ − ٨")], ans:0,
+  why:"ما أُعطي: ٣ × ٤ قطع، و٥ × ٢ قطعة، وبقي ٨ قطع، فالمجموع ٣ × ٤ + ٥ × ٢ + ٨ = ٣٠."},
+ {q:"يُوضح الجدول المجاور عُمر كلٍّ من أنس ومحمد على مدار أربع سنوات متتالية، فأيُّ العبارات الآتية يُعد أفضل تمثيل لعُمر محمد بدلالة عُمر أنس؟", extra:ageTable,
+  opts:[ex("٢س"),ex("ص ÷ ٢"),ex("ص − ٥"),ex("س + ٥")], ans:3,
+  why:"عُمر محمد يزيد على عُمر أنس بخمس سنوات دائمًا (١٠ = ٥ + ٥، ١١ = ٦ + ٥، …) فص = س + ٥."},
+ {q:"إذا كان مجموع ما سجَّله خالد وسعيد في مباراة كرة سلَّة ٢٨ نقطة، وسجَّل خالد منها ٧ نقاط، فإن حل المعادلة س + ٧ = ٢٨ لإيجاد قيمة س التي تمثل النقاط التي سجلها سعيد هو:",
+  opts:["١٤","٢١","٢٣","٣٥"], ans:1,
+  why:"س = ٢٨ − ٧ = ٢١ نقطة."},
+ {q:"ما التمثيل البياني الأنسب لتغير وزن هدى خلال خمس سنوات؟",
+  opts:["التمثيل بالأعمدة","التمثيل بالأعمدة المزدوجة","التمثيل بالخطوط","التمثيل بالنقاط"], ans:2,
+  why:"التغير عبر الزمن يُمثَّل بالخطوط؛ لأنها تُظهر الزيادة والنقصان خلال السنوات."},
+ {q:"إذا كان الجدول المجاور يُبين متوسط العمر لبعض الحيوانات، فإن الوسيط لهذه البيانات هو:", extra:barChart(),
+  opts:["٥","١٠","١٥","٢٠"], ans:1,
+  why:"القيم مرتبة: ٥، ٥، ١٠، ١٥، ٢٠، والقيمة الوسطى هي ١٠."},
+ {q:"سجل خالد عدد الدقائق التي قضاها في حل الواجبات المنزلية خلال خمسة أيام، وكانت القيم: ٢٥، ٢٢، ٣٧، ٣١، ٨٥. لاحظ أن المتوسط الحسابي للقيم كان أكبر من عدد الدقائق في معظم الأيام. ما السبب في ارتفاع المتوسط الحسابي؟",
+  opts:["عدم وجود قيم متطرفة","وجود قيمة متطرفة أصغر من جميع القيم","وجود قيمة متطرفة أكبر من جميع القيم","وجود أكثر من قيمة متطرفة"], ans:2,
+  why:"القيمة ٨٥ أكبر بكثير من بقية القيم، فهي قيمة متطرفة رفعت المتوسط الحسابي."},
+ {q:"يُبيِّن الجدول المجاور الزمن الذي استغرقه كل متسابق في سباق ١٠٠ م. أيٌّ مما يأتي يمثل ترتيب وصول المتسابقين إلى خط النهاية؟", extra:raceTable,
+  opts:["عمر، سامي، سالم، أحمد","سالم، عمر، سامي، أحمد","سامي، أحمد، سالم، عمر","أحمد، سالم، سامي، عمر"], ans:3,
+  why:"الأسرع صاحب الزمن الأقل: أحمد (١٤٫٦٨)، ثم سالم (١٤٫٩٠)، ثم سامي (١٤٫٩٢)، ثم عمر (١٥٫٢٥)."},
+ {q:"يبلغ ارتفاع بيت إبراهيم ١٢٫٥ مترًا، ويزيد ارتفاع بيت صالح عليه بمقدار ٠٫٨ متر. فما التقدير المناسب لارتفاع بيت صالح بالتقريب إلى أقرب متر؟",
+  opts:["١١","١٤","١٦","٢٠"], ans:1,
+  why:"بالتقريب: ١٢٫٥ ≈ ١٣ مترًا، و٠٫٨ ≈ ١ متر، فالتقدير ١٣ + ١ = ١٤ مترًا."},
+ {q:"لدى نجَّار لوح من الخشب طوله ٧٫٥٠ متر، قُطع منه ٢٫٧٥ متر، فكم مترًا بقي منه؟",
+  opts:["٢٫٧٥","٤٫٢٥","٤٫٧٥","١٠٫٢٥"], ans:2,
+  why:"٧٫٥٠ − ٢٫٧٥ = ٤٫٧٥ متر."},
+ {q:"إذا أراد أحمد وضع مُلصق مستطيل الشكل على كتابه، أبعاده موضحة في الشكل المجاور، فإن مساحة الملصق بالسنتمتر المربع (علمًا بأن مساحة المستطيل = الطول × العرض) تساوي:", extra:rectExtra,
+  opts:["٤٫١١","١٦٫٧","٣٣٫٤","٤١٫١"], ans:3,
+  why:"المساحة = ١٣٫٧ × ٣ = ٤١٫١ سم²."},
+ {q:"إذا كانت ص = ١٢٫٣، س = ١٫٢، فإن قيمة العبارة " + fr("ص + ٣","س") + " تساوي:",
+  opts:["١٠٫٢٥","١٢٫٧٥","١٣٫٢٥","١٤٫٨"], ans:1,
+  why:"(١٢٫٣ + ٣) ÷ ١٫٢ = ١٥٫٣ ÷ ١٫٢ = ١٢٫٧٥."},
+ {q:"العدد المناسب الذي يمكن وضعه في □ ليصبح الكسران " + fr("٢٨","٦٠") + " = " + fr("٧","□") + " متكافئين هو:",
+  opts:["٤","١٥","٢٠","٣٠"], ans:1,
+  why:"قسمنا البسط والمقام على ٤: ٢٨ ÷ ٤ = ٧، و٦٠ ÷ ٤ = ١٥."},
+ {q:"أيُّ الكسور الآتية يقل عن " + fr("١","٢") + "؟",
+  opts:[fr("٣","٨"),fr("٥","٨"),fr("٥","٧"),fr("٩","١٦")], ans:0,
+  why:"٣⁄٨ أصغر من ٤⁄٨ التي تساوي النصف، أما بقية الكسور فأكبر من النصف."},
+ {q:"في إحدى ليالي الشتاء، كانت كمية الأمطار الساقطة في المنطقة الغربية ١٢٫٠٨ ملم. ما العدد الكسري الذي يمثل كمية الأمطار الساقطة في أبسط صورة؟",
+  opts:[mix("١٢","٨","١٠"),mix("١٢","٤","٥"),mix("١٢","٤","٢٥"),mix("١٢","٢","٢٥")], ans:3,
+  why:"٠٫٠٨ = ٨⁄١٠٠ = ٢⁄٢٥ بأبسط صورة، فالعدد هو ١٢ و٢⁄٢٥."},
+ {q:"من الجدول المجاور يمكن ترتيب المعدل الشهري لكميات الأمطار من الأصغر إلى الأكبر على الصورة:", extra:rainTable,
+  opts:[
+   mix("٣","١","٢")+" ، "+mix("٣","٢","٥")+" ، "+mix("٤","٤","٥")+" ، "+mix("٤","١","٣"),
+   mix("٣","٢","٥")+" ، "+mix("٣","١","٢")+" ، "+mix("٤","١","٣")+" ، "+mix("٤","٤","٥"),
+   mix("٤","١","٣")+" ، "+mix("٤","٤","٥")+" ، "+mix("٣","٢","٥")+" ، "+mix("٣","١","٢"),
+   mix("٤","٤","٥")+" ، "+mix("٤","١","٣")+" ، "+mix("٣","١","٢")+" ، "+mix("٣","٢","٥")], ans:1,
+  why:"القيم: ٣ و٢⁄٥ = ٣٫٤، و٣ و١⁄٢ = ٣٫٥، و٤ و١⁄٣ ≈ ٤٫٣٣، و٤ و٤⁄٥ = ٤٫٨، فهذا هو ترتيبها من الأصغر إلى الأكبر."},
+ {q:"أيُّ كسر عشري مما يأتي يُمثل الكسر " + fr("٥","٢٠") + "؟",
+  opts:["٠٫٢٥","٠٫٤","٠٫٥","٠٫٧"], ans:0,
+  why:"٥⁄٢٠ = ١⁄٤ = ٠٫٢٥."},
+ {q:"ما وحدة الطول المترية المناسبة لقياس سُمك قطعة نقود معدنية؟",
+  opts:["ملمتر","سنتمتر","كيلومتر","متر"], ans:0,
+  why:"سُمك قطعة النقود صغير جدًا، فيُقاس بالملليمتر."},
+ {q:"يذهب عماد لنادي الحي، ويتدرب على الغطس في بركة سباحة، التقدير الأنسب لقياس عُمق البركة هو:",
+  opts:["٣٫٥ سم","٣٫٥ ملم","٣٫٥ متر","٣٫٥ كيلومتر"], ans:2,
+  why:"عُمق بركة السباحة يُقاس بالمتر، و٣٫٥ متر تقدير مناسب."},
+ {q:"في الرسم المجاور ثلاث عبوات مختلفة السعة، كم تزيد سعة عبوة الحليب عن سعة عبوة العصير؟", extra:containersExtra,
+  opts:["١٢٠٠ ل","١٢٠٠ مل","١٨٠٠ مل","١٨٠٠ ل"], ans:1,
+  why:"سعة الحليب ١٫٥ ل = ١٥٠٠ مل، والفرق ١٥٠٠ − ٣٠٠ = ١٢٠٠ مل."}
+];
+
+var TF = [
+ {q:"إذا كانت ن = ٥، فإن قيمة العبارة الجبرية ٢ + ٣ن تساوي ٢٥", ans:false,
+  why:"٢ + ٣ × ٥ = ٢ + ١٥ = ١٧، لا ٢٥."},
+ {q:"المدى لمجموعة البيانات التي تمثل أسعار ملابس أطفال بالريال ٢٤، ٣٨، ٤٣، ٥٢، ٢١ هو ٣١", ans:true,
+  why:"المدى = أكبر قيمة − أصغر قيمة = ٥٢ − ٢١ = ٣١."},
+ {q:"من التمثيل المجاور، الشهر الذي حصلت فيه أكثر زيادة في المبيعات هو شهر أبريل", extra:salesChart(), ans:false,
+  why:"أكبر زيادة حدثت في شهر مارس؛ إذ ارتفعت المبيعات من ١٠٠٠ في فبراير إلى نحو ١٨٥٠ في مارس."},
+ {q:"ناتج ٢١٫٤ × ٣٫٨ يساوي ٨١٣٫٢", ans:false,
+  why:"٢١٫٤ × ٣٫٨ = ٨١٫٣٢، لا ٨١٣٫٢."},
+ {q:"تقريب العدد ٢٧٢٫٣٣٩ إلى أقرب جزء من مئة هو ٢٧٢٫٣٤", ans:true,
+  why:"رقم الجزء من ألف هو ٩، فيُقرَّب رقم الجزء من مئة (٣) إلى ٤، فيكون الناتج ٢٧٢٫٣٤."},
+ {q:"يُكتب العدد «عشرون وخمسة عشر من مئة» بالصيغة القياسية على الصورة ٢٠٫٠١٥", ans:false,
+  why:"الصيغة القياسية الصحيحة هي ٢٠٫١٥؛ فخمسة عشر من مئة تُكتب ٠٫١٥."},
+ {q:"القاسم المشترك الأكبر للعددين ١٨، ٣٠ هو ٦", ans:true,
+  why:"قواسم ١٨: ١، ٢، ٣، ٦، ٩، ١٨، وقواسم ٣٠: ١، ٢، ٣، ٥، ٦، ١٠، ١٥، ٣٠، فأكبر قاسم مشترك هو ٦."},
+ {q:"إذا كانت المسافة بين موقفين للحافلات تساوي " + fr("٦١","٨") + " كيلومترات، فيمكن كتابة هذه المسافة في صورة عدد كسري على النحو " + mix("٧","٣","٨"), ans:false,
+  why:"٦١ ÷ ٨ = ٧ والباقي ٥، فالعدد الكسري الصحيح هو ٧ و٥⁄٨."},
+ {q:"التقدير المناسب لسعة فنجان قهوة هو ٢٥٠ ل", ans:false,
+  why:"سعة فنجان القهوة تُقدَّر بنحو ٢٥٠ ملليلترًا، لا ٢٥٠ لترًا."},
+ {q:"٢٣٥ ملم = ٠٫٢٣٥ م", ans:true,
+  why:"للتحويل من الملليمتر إلى المتر نقسم على ١٠٠٠: ٢٣٥ ÷ ١٠٠٠ = ٠٫٢٣٥ م."}
+];
+
+var pagesTable =
+ '<div class="extra"><table class="data"><caption>عدد الصفحات التي تم قراءتها</caption>' +
+ '<tr><td>٢</td><td>٠</td><td>٣</td><td>٠</td><td>٦</td><td>٢</td><td>٠</td></tr>' +
+ '<tr><td>٠</td><td>٢</td><td>٦</td><td>٠</td><td>٦</td><td>٦</td><td>٣</td></tr></table></div>';
+
+var birdsTable =
+ '<div class="extra"><table class="data"><tr><th>اسم الطائر</th><th>الكتلة (جم)</th></tr>' +
+ '<tr><td>بلبل</td><td>٣٤٠</td></tr><tr><td>حمامة برية</td><td>٣١٠</td></tr>' +
+ '<tr><td>عصفور</td><td>١٧٠</td></tr><tr><td>حمامة زاجل</td><td>٦٨٠</td></tr></table></div>';
+
+var ESSAY = [
+ {label:"أ", q:"حلِّل العدد ٨٤ إلى عوامله الأولية.",
+  final:{type:"factors", label:"الجواب النهائي (العوامل الأولية):", placeholder:"اكتب العوامل مفصولة بعلامة ×"},
+  model:"٨٤ = ٢ × ٤٢ = ٢ × ٢ × ٢١ = ٢ × ٢ × ٣ × ٧، فالعوامل الأولية للعدد ٨٤ هي ٢، ٢، ٣، ٧."},
+ {label:"ب", q:"إذا اشترى محمد ٤ كجم موز بمبلغ ١٤٫٨ ريالًا، فما ثمن الكيلو جرام الواحد من الموز؟",
+  final:{type:"number", value:3.7, label:"الجواب النهائي (ثمن الكيلوجرام بالريال):", placeholder:"اكتب العدد فقط"},
+  model:"ثمن الكيلو جرام الواحد = ١٤٫٨ ÷ ٤ = ٣٫٧ ريالات."},
+ {label:"ج", q:"البيانات في الجدول المجاور تمثل عدد الصفحات التي قرأها ١٤ طالبًا في يوم واحد، مثِّل هذه البيانات بالنقاط.",
+  extra:pagesTable, draw:true,
+  final:{type:"freq", values:[[0,5],[2,3],[3,2],[6,4]]},
+  model:"يُرسم خط أعداد من ٠ إلى ٦، وتوضع فوق كل قيمة علامة × بعدد مرات تكرارها: فوق ٠ خمس علامات، وفوق ٢ ثلاث علامات، وفوق ٣ علامتان، وفوق ٦ أربع علامات، ولا علامات فوق ١ و٤ و٥."},
+ {label:"د", q:"يذهب مجدي إلى المنتزه الوطني مرة كل يومين، ويذهب أحمد إلى المنتزه الوطني مرة كل ٨ أيام، في حين يذهب طلال إلى المنتزه الوطني مرة كل ١٢ يومًا. إذا ذهبوا جميعًا إلى المنتزه في يوم واحد، فبعد كم يوم يذهبون جميعًا إلى المنتزه الوطني في اليوم نفسه مرة ثانية؟",
+  final:{type:"number", value:24, label:"الجواب النهائي (عدد الأيام):", placeholder:"اكتب العدد فقط"},
+  model:"نوجد المضاعف المشترك الأصغر للأعداد ٢، ٨، ١٢ وهو ٢٤، فيذهبون جميعًا مرة ثانية بعد ٢٤ يومًا."},
+ {label:"هـ", q:"الجدول المجاور يبين متوسط كتل بعض الطيور. فهل كتلة الحمامتين (زاجل – برية) معًا تزيد عن كيلوجرام واحد أم تقل عنه؟ فسِّر إجابتك.",
+  extra:birdsTable,
+  final:{type:"choice", options:["تزيد عن كيلوجرام واحد","تقل عن كيلوجرام واحد"], ans:1},
+  model:"كتلة الحمامتين معًا = ٦٨٠ + ٣١٠ = ٩٩٠ جرامًا، والكيلوجرام = ١٠٠٠ جرام، إذن كتلتهما معًا تقل عن كيلوجرام واحد."}
+];
+
+var state = { mcq:{}, tf:{}, essay:{}, grades:{}, essayChecked:{}, essayCorrect:{},
+              submitted:false, confirming:false };
+function normDigits(s){
+  return String(s)
+    .replace(/[٠-٩]/g,function(d){ return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })
+    .replace(/[۰-۹]/g,function(d){ return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); })
+    .replace(/٫/g,".").replace(/٬/g,"")
+    .replace(/²/g,"^2").replace(/³/g,"^3");
+}
+function lastNumber(s){
+  var m=normDigits(s).match(/-?\d+(?:\.\d+)?/g);
+  return m ? parseFloat(m[m.length-1]) : null;
+}
+function checkFactors(s){
+  var nums=(normDigits(s).match(/\d+/g)||[]).map(Number);
+  var at=nums.indexOf(84);
+  if(at>-1 && nums.length===5) nums.splice(at,1);
+  nums.sort(function(a,b){return a-b;});
+  return nums.join(",")==="2,2,3,7";
+}
+var LETTERS = ["أ","ب","ج","د"];
+function el(html){ var d=document.createElement("div"); d.innerHTML=html; return d.firstElementChild; }
+
+function buildMcq(){
+  var host=document.getElementById("mcqList");
+  MCQ.forEach(function(item,i){
+    var card=el('<div class="q" id="mcq-'+i+'"></div>');
+    card.innerHTML='<div class="q-head"><span class="q-num">'+ar(i+1)+'</span>'+
+      '<div class="q-text"><p>'+item.q+'</p></div></div>'+(item.extra||"");
+    var opts=el('<div class="opts"></div>');
+    item.opts.forEach(function(opt,j){
+      var b=document.createElement("button");
+      b.type="button"; b.className="opt"; b.setAttribute("aria-pressed","false");
+      b.innerHTML='<span class="letter">'+LETTERS[j]+'</span><span>'+opt+'</span>';
+      b.addEventListener("click",function(){
+        if(state.submitted || i in state.mcq) return;
+        state.mcq[i]=j;
+        var ok=j===item.ans;
+        Array.prototype.forEach.call(opts.children,function(c,k){
+          c.disabled=true; c.classList.remove("sel");
+          c.setAttribute("aria-pressed",k===j?"true":"false");
+          if(k===item.ans) c.classList.add("correct");
+          else if(k===j) c.classList.add("wrong");
+        });
+        card.classList.add(ok?"correct-card":"wrong-card");
+        var why=document.getElementById("mcq-why-"+i);
+        why.className="why show "+(ok?"ok":"bad");
+        why.innerHTML= ok
+          ? '<span class="verdict">إجابة صحيحة ✓</span> — '+item.why
+          : '<span class="verdict ans">الجواب الصحيح: ('+LETTERS[item.ans]+') '+item.opts[item.ans]+'</span>'+item.why;
+        updateProgress();
+      });
+      opts.appendChild(b);
+    });
+    card.appendChild(opts);
+    card.appendChild(el('<div class="why" id="mcq-why-'+i+'"></div>'));
+    host.appendChild(card);
+  });
+}
+
+function buildTf(){
+  var host=document.getElementById("tfList");
+  TF.forEach(function(item,i){
+    var card=el('<div class="q" id="tf-'+i+'"></div>');
+    card.innerHTML='<div class="q-head"><span class="q-num">'+ar(i+1)+'</span>'+
+      '<div class="q-text"><p>'+item.q+'</p></div></div>'+(item.extra||"");
+    var opts=el('<div class="tf-opts"></div>');
+    [["صح",true],["خطأ",false]].forEach(function(pair){
+      var b=document.createElement("button");
+      b.type="button"; b.className="opt"; b.setAttribute("aria-pressed","false");
+      b.innerHTML='<span class="letter">'+(pair[1]?"✓":"✗")+'</span><span>'+pair[0]+'</span>';
+      b.addEventListener("click",function(){
+        if(state.submitted || i in state.tf) return;
+        state.tf[i]=pair[1];
+        var ok=pair[1]===item.ans;
+        Array.prototype.forEach.call(opts.children,function(c,k){
+          var val=(k===0);
+          c.disabled=true; c.classList.remove("sel");
+          c.setAttribute("aria-pressed",c===b?"true":"false");
+          if(val===item.ans) c.classList.add("correct");
+          else if(c===b) c.classList.add("wrong");
+        });
+        card.classList.add(ok?"correct-card":"wrong-card");
+        var why=document.getElementById("tf-why-"+i);
+        why.className="why show "+(ok?"ok":"bad");
+        why.innerHTML= ok
+          ? '<span class="verdict">إجابة صحيحة ✓</span> — '+item.why
+          : '<span class="verdict ans">الجواب الصحيح: '+(item.ans?"صح":"خطأ")+'</span>'+item.why;
+        updateProgress();
+      });
+      opts.appendChild(b);
+    });
+    card.appendChild(opts);
+    card.appendChild(el('<div class="why" id="tf-why-'+i+'"></div>'));
+    host.appendChild(card);
+  });
+}
+
+function finishEssay(i,ok){
+  if(state.essayChecked[i]) return;
+  state.essayChecked[i]=true;
+  state.essayCorrect[i]=ok;
+  var card=document.getElementById("essay-"+i);
+  card.classList.add(ok?"correct-card":"wrong-card");
+  var ta=card.querySelector("textarea");
+  if(ta) ta.readOnly=true;
+  var model=document.getElementById("essay-model-"+i);
+  model.className="model show"+(ok?"":" bad");
+  model.querySelector("h3").textContent= ok
+    ? "إجابة صحيحة ✓ — نموذج الإجابة"
+    : "الجواب الصحيح — نموذج الإجابة";
+  document.getElementById("essay-grade-"+i).classList.add("show");
+  if(!ok){
+    var two=document.querySelectorAll("#essay-grade-"+i+" .grade-btns button")[2];
+    if(two) two.disabled=true;
+    var cap=document.getElementById("essay-cap-"+i);
+    if(cap) cap.style.display="block";
+  }
+  updateProgress();
+}
+
+function buildEssay(){
+  var host=document.getElementById("essayList");
+  ESSAY.forEach(function(item,i){
+    var card=el('<div class="q" id="essay-'+i+'"></div>');
+    card.innerHTML='<div class="q-head"><span class="q-num">'+item.label+'</span>'+
+      '<div class="q-text"><p>'+item.q+'</p></div></div>'+(item.extra||"");
+    if(item.draw){
+      card.appendChild(el('<div class="draw-note">✏️ ارسم التمثيل بالنقاط على <b>ورقة خارجية</b> أولًا، ثم أدخل عدد العلامات فوق كل قيمة واضغط «تحقق من الإجابة».</div>'));
+    } else {
+      var ta=document.createElement("textarea");
+      ta.placeholder="اكتب خطوات حلك هنا أولًا…";
+      ta.setAttribute("aria-label","خطوات حل السؤال "+item.label);
+      ta.addEventListener("input",function(){ state.essay[i]=ta.value; });
+      card.appendChild(ta);
+    }
+    var err=el('<p class="check-err" id="essay-err-'+i+'"></p>');
+    var f=item.final;
+    if(f.type==="choice"){
+      card.appendChild(el('<p style="font-weight:700;margin:14px 0 0">الجواب النهائي (بعد كتابة التفسير):</p>'));
+      var opts=el('<div class="opts" style="margin-top:10px"></div>');
+      f.options.forEach(function(opt,j){
+        var b=document.createElement("button");
+        b.type="button"; b.className="opt"; b.setAttribute("aria-pressed","false");
+        b.innerHTML='<span class="letter">'+LETTERS[j]+'</span><span>'+opt+'</span>';
+        b.addEventListener("click",function(){
+          if(state.submitted || state.essayChecked[i]) return;
+          var ok=j===f.ans;
+          Array.prototype.forEach.call(opts.children,function(c,k){
+            c.disabled=true;
+            c.setAttribute("aria-pressed",k===j?"true":"false");
+            if(k===f.ans) c.classList.add("correct");
+            else if(k===j) c.classList.add("wrong");
+          });
+          finishEssay(i,ok);
+        });
+        opts.appendChild(b);
+      });
+      card.appendChild(opts);
+    } else if(f.type==="freq"){
+      card.appendChild(el('<p style="font-weight:700;margin:14px 0 0">عدد العلامات (×) فوق كل قيمة في رسمك:</p>'));
+      var grid=el('<div class="freq-grid"></div>');
+      var inputs=[];
+      f.values.forEach(function(pair){
+        var lab=document.createElement("label");
+        lab.innerHTML="فوق "+ar(pair[0]);
+        var inp=document.createElement("input");
+        inp.type="text"; inp.inputMode="numeric"; inp.className="final-input";
+        inp.placeholder="؟";
+        inp.setAttribute("aria-label","عدد العلامات فوق "+ar(pair[0]));
+        lab.appendChild(inp); grid.appendChild(lab); inputs.push(inp);
+      });
+      card.appendChild(grid);
+      var row=el('<div class="final-row"></div>');
+      var btn=document.createElement("button");
+      btn.type="button"; btn.className="check-btn"; btn.textContent="تحقق من الإجابة";
+      btn.addEventListener("click",function(){
+        if(state.submitted || state.essayChecked[i]) return;
+        var vals=inputs.map(function(inp){ return lastNumber(inp.value); });
+        if(vals.some(function(v){ return v===null; })){
+          err.textContent="فضلًا أدخل عدد العلامات فوق كل قيمة قبل التحقق.";
+          err.style.display="block"; return;
+        }
+        err.style.display="none";
+        var ok=true;
+        inputs.forEach(function(inp,k){
+          inp.readOnly=true;
+          var good=vals[k]===f.values[k][1];
+          inp.classList.add(good?"ok":"bad");
+          if(!good) ok=false;
+        });
+        btn.disabled=true;
+        finishEssay(i,ok);
+      });
+      row.appendChild(btn); card.appendChild(row);
+    } else {
+      var row2=el('<div class="final-row"></div>');
+      var lab2=document.createElement("label");
+      lab2.textContent=f.label; lab2.setAttribute("for","essay-final-"+i);
+      var inp2=document.createElement("input");
+      inp2.type="text"; inp2.className="final-input"; inp2.id="essay-final-"+i;
+      inp2.placeholder=f.placeholder;
+      if(f.type==="number") inp2.inputMode="decimal";
+      var btn2=document.createElement("button");
+      btn2.type="button"; btn2.className="check-btn"; btn2.textContent="تحقق من الإجابة";
+      btn2.addEventListener("click",function(){
+        if(state.submitted || state.essayChecked[i]) return;
+        if(!inp2.value.trim()){
+          err.textContent="فضلًا اكتب جوابك النهائي قبل التحقق.";
+          err.style.display="block"; inp2.focus(); return;
+        }
+        var ok;
+        if(f.type==="factors") ok=checkFactors(inp2.value);
+        else {
+          var v=lastNumber(inp2.value);
+          if(v===null){
+            err.textContent="فضلًا اكتب الجواب النهائي عددًا قبل التحقق.";
+            err.style.display="block"; inp2.focus(); return;
+          }
+          ok=Math.abs(v-f.value)<0.001;
+        }
+        err.style.display="none";
+        inp2.readOnly=true;
+        inp2.classList.add(ok?"ok":"bad");
+        btn2.disabled=true;
+        finishEssay(i,ok);
+      });
+      row2.appendChild(lab2); row2.appendChild(inp2); row2.appendChild(btn2);
+      card.appendChild(row2);
+    }
+    card.appendChild(err);
+    card.appendChild(el('<div class="model" id="essay-model-'+i+'"><h3>نموذج الإجابة</h3><p>'+item.model+'</p></div>'));
+    var sg=el('<div class="self-grade" id="essay-grade-'+i+'"><span class="lbl">قارن خطواتك بالنموذج، درجتي المستحقة:</span></div>');
+    var btns=el('<div class="grade-btns"></div>');
+    [0,1,2].forEach(function(g){
+      var b=document.createElement("button");
+      b.type="button"; b.textContent=ar(g);
+      b.setAttribute("aria-label","منح "+ar(g)+" من درجتين");
+      b.addEventListener("click",function(){
+        if(b.disabled) return;
+        state.grades[i]=g;
+        Array.prototype.forEach.call(btns.children,function(c,k){ c.classList.toggle("sel",k===g); });
+        updateProgress(); updateResult();
+      });
+      btns.appendChild(b);
+    });
+    sg.appendChild(btns);
+    sg.appendChild(el('<span style="color:var(--muted)">من درجتين</span>'));
+    sg.appendChild(el('<span class="cap-note" id="essay-cap-'+i+'">الجواب النهائي غير صحيح، فأقصى درجة عن الخطوات درجة واحدة.</span>'));
+    card.appendChild(sg);
+    host.appendChild(card);
+  });
+}
+
+function answeredCount(){
+  return Object.keys(state.mcq).length+Object.keys(state.tf).length+
+         Object.keys(state.essayChecked).length;
+}
+function updateProgress(){
+  var n=answeredCount();
+  document.getElementById("answeredCount").textContent=ar(n);
+  document.getElementById("progressFill").style.width=(n/35*100)+"%";
+  var a=autoScore();
+  document.getElementById("liveScore").textContent=ar(a.mcq+a.tf+essayScore());
+}
+function autoScore(){
+  var mcq=0,tf=0;
+  MCQ.forEach(function(item,i){ if(state.mcq[i]===item.ans) mcq++; });
+  TF.forEach(function(item,i){ if(state.tf[i]===item.ans) tf++; });
+  return {mcq:mcq,tf:tf};
+}
+function essayScore(){
+  var s=0; ESSAY.forEach(function(_,i){ s+=state.grades[i]||0; }); return s;
+}
+function gradeWord(total){
+  if(total>=36) return "ممتاز، أحسنت!";
+  if(total>=32) return "جيد جدًا";
+  if(total>=28) return "جيد";
+  if(total>=20) return "مقبول، واصل التدرب";
+  return "تحتاج إلى مزيد من التدرب، راجع التصحيح وحاول مرة أخرى";
+}
+function updateResult(){
+  if(!state.submitted) return;
+  var a=autoScore(), e=essayScore(), total=a.mcq+a.tf+e;
+  document.getElementById("totalScore").textContent=ar(total);
+  document.getElementById("gradeWord").textContent=gradeWord(total);
+  document.getElementById("breakdown").textContent=
+    "الاختيار من متعدد: "+ar(a.mcq)+" / ٢٠ · صح وخطأ: "+ar(a.tf)+" / ١٠ · الأسئلة المقالية: "+ar(e)+" / ١٠";
+  var ungraded=ESSAY.some(function(_,i){
+    return state.essayChecked[i] && !(i in state.grades);
+  });
+  document.getElementById("selfGradeHint").style.display = ungraded ? "" : "none";
+}
+
+function submit(){
+  var name=document.getElementById("studentName").value.trim();
+  if(!name){
+    document.getElementById("nameErr").style.display="block";
+    document.getElementById("studentName").focus();
+    window.scrollTo({top:0,behavior:"smooth"});
+    return;
+  }
+  document.getElementById("nameErr").style.display="none";
+  var missing=35-answeredCount();
+  var msg=document.getElementById("confirmMsg");
+  var btn=document.getElementById("submitBtn");
+  if(missing>0 && !state.confirming){
+    state.confirming=true;
+    msg.textContent="بقي "+ar(missing)+" من الأسئلة دون إجابة. اضغط «تأكيد التسليم» إن أردت التسليم الآن.";
+    msg.style.display="block";
+    btn.textContent="تأكيد التسليم";
+    return;
+  }
+  state.submitted=true;
+  msg.style.display="none";
+  btn.style.display="none";
+  document.getElementById("retryBtn").style.display="";
+
+  MCQ.forEach(function(item,i){
+    if(i in state.mcq) return;
+    var opts=document.querySelectorAll("#mcq-"+i+" .opt");
+    opts.forEach(function(b,j){
+      b.disabled=true;
+      if(j===item.ans) b.classList.add("correct");
+    });
+    document.getElementById("mcq-"+i).classList.add("wrong-card");
+    var why=document.getElementById("mcq-why-"+i);
+    why.className="why show bad";
+    why.innerHTML='<span class="verdict ans">لم تُجب عن هذا السؤال — الجواب الصحيح: ('+
+      LETTERS[item.ans]+') '+item.opts[item.ans]+'</span>'+item.why;
+  });
+  TF.forEach(function(item,i){
+    if(i in state.tf) return;
+    var opts=document.querySelectorAll("#tf-"+i+" .opt");
+    opts.forEach(function(b,j){
+      b.disabled=true;
+      if((j===0)===item.ans) b.classList.add("correct");
+    });
+    document.getElementById("tf-"+i).classList.add("wrong-card");
+    var why=document.getElementById("tf-why-"+i);
+    why.className="why show bad";
+    why.innerHTML='<span class="verdict ans">لم تُجب عن هذا السؤال — الجواب الصحيح: '+
+      (item.ans?"صح":"خطأ")+'</span>'+item.why;
+  });
+  ESSAY.forEach(function(item,i){
+    if(state.essayChecked[i]) return;
+    var card=document.getElementById("essay-"+i);
+    card.classList.add("wrong-card");
+    var model=document.getElementById("essay-model-"+i);
+    model.className="model show bad";
+    model.querySelector("h3").textContent="لم تُجب عن هذا السؤال — الجواب الصحيح";
+    card.querySelectorAll("textarea,input").forEach(function(inp){ inp.readOnly=true; });
+    card.querySelectorAll(".check-btn,.opt").forEach(function(b){ b.disabled=true; });
+  });
+  document.getElementById("resultTitle").textContent="نتيجة الطالب/ة: "+name;
+  document.getElementById("resultBox").classList.add("show");
+  updateProgress();
+  updateResult();
+  document.getElementById("resultBox").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function retry(){
+  state={mcq:{},tf:{},essay:{},grades:{},essayChecked:{},essayCorrect:{},
+         submitted:false,confirming:false};
+  document.getElementById("mcqList").innerHTML="";
+  document.getElementById("tfList").innerHTML="";
+  document.getElementById("essayList").innerHTML="";
+  document.getElementById("resultBox").classList.remove("show");
+  var btn=document.getElementById("submitBtn");
+  btn.style.display=""; btn.textContent="تسليم الاختبار";
+  document.getElementById("retryBtn").style.display="none";
+  document.getElementById("confirmMsg").style.display="none";
+  buildMcq(); buildTf(); buildEssay(); updateProgress();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+buildMcq(); buildTf(); buildEssay(); updateProgress();
+document.getElementById("submitBtn").addEventListener("click",submit);
+document.getElementById("retryBtn").addEventListener("click",retry);
+</script>
+</body>
+</html>
