@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>اختبار إلكتروني رياضيات خامس – الباحة 1447</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f1; --card:#ffffff; --ink:#17251f; --muted:#5b6b64; --line:#d8e2dd;
+  --teal:#0b6e5d; --teal-dark:#084f43; --teal-soft:#e2f1ec; --amber:#b97a12; --amber-soft:#fdf3df;
+  --good:#177245; --good-bg:#e4f4ea; --bad:#b3261e; --bad-bg:#fdecea; --input:#fbfdfc;
+  --shadow:0 2px 10px rgba(20,50,40,.07);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101714;--card:#1a2320;--ink:#e8f0ec;--muted:#a7b8b0;--line:#2e3d37;
+  --teal:#2fbfa3;--teal-dark:#7fe0cb;--teal-soft:#17352e;--amber:#e0a83e;--amber-soft:#352b14;
+  --good:#5fd598;--good-bg:#15301f;--bad:#ff9a92;--bad-bg:#3a1a17;--input:#141c19;
+  --shadow:0 2px 10px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+  font-size:17px;line-height:1.75;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+.wrap{max-width:880px;margin:0 auto;padding:14px 14px 110px}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+/* progress */
+.topbar{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0 8px}
+.progress-row{display:flex;align-items:center;gap:10px 12px;font-size:.92rem;color:var(--muted);flex-wrap:wrap}
+.progress-track{flex:1;min-width:70px;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.live-score{background:var(--teal-soft);color:var(--teal-dark);font-weight:700;border-radius:99px;padding:2px 14px;white-space:nowrap}
+.progress-fill{height:100%;width:0;background:var(--teal);border-radius:99px;transition:width .3s}
+@media (prefers-reduced-motion:reduce){.progress-fill{transition:none}html{scroll-behavior:auto}}
+
+.hero{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.hero h1{font-size:1.45rem;line-height:1.5;margin:0 0 4px;color:var(--teal-dark)}
+.hero .sub{color:var(--muted);margin:0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+.chips li{background:var(--teal-soft);color:var(--teal-dark);border-radius:99px;padding:3px 14px;font-size:.92rem;font-weight:600}
+.name-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.name-row label{font-weight:700}
+.name-row input{flex:1;min-width:220px;min-height:48px;padding:8px 14px;border:1.5px solid var(--line);
+  border-radius:12px;background:var(--input)}
+.note{color:var(--muted);font-size:.93rem;margin:12px 0 0}
+
+section.qsec{margin-top:26px}
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin-bottom:12px}
+.sec-head h2{font-size:1.22rem;margin:0;color:var(--teal-dark)}
+.sec-head .marks{background:var(--amber-soft);color:var(--amber);font-weight:700;border-radius:99px;padding:1px 14px;font-size:.92rem}
+.sec-head p{flex-basis:100%;margin:0;color:var(--muted);font-size:.96rem}
+
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.qcard.missing{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad-bg)}
+.qcard.ok{border-color:var(--good);box-shadow:0 0 0 2px var(--good-bg)}
+.qcard.no{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad-bg)}
+.qhead{display:flex;gap:10px;align-items:flex-start}
+.qnum{flex:none;width:34px;height:34px;border-radius:50%;background:var(--teal-soft);color:var(--teal-dark);
+  font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.qtext{min-width:0;font-weight:600;font-size:1.05rem}
+.qmark{margin-inline-start:auto;flex:none;color:var(--muted);font-size:.88rem;white-space:nowrap;padding-top:6px}
+
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:10px;margin-top:14px}
+.opts.tf{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));max-width:420px}
+.opt{display:flex;min-width:0;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;
+  padding:10px 14px;min-height:52px;cursor:pointer;background:var(--input);font-weight:600}
+.opt:hover{border-color:var(--teal)}
+.opt input{width:20px;height:20px;flex:none;accent-color:var(--teal)}
+.opt .letter{flex:none;width:26px;height:26px;border-radius:50%;background:var(--teal-soft);color:var(--teal-dark);
+  display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:700}
+.opt.sel{border-color:var(--teal);background:var(--teal-soft)}
+.opt.correct{border-color:var(--good);background:var(--good-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt.locked{cursor:default}
+
+.m{direction:ltr;unicode-bidi:isolate;font-weight:700;white-space:nowrap}
+.var{unicode-bidi:isolate}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.25;font-size:.92em}
+.frac i{font-style:normal;padding:0 6px}
+.frac i:first-child{border-bottom:2px solid currentColor}
+u.digit{text-decoration-thickness:3px;text-underline-offset:4px}
+
+.answer-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.answer-row input[type=text]{flex:1;min-width:180px;min-height:50px;padding:8px 14px;
+  border:1.5px solid var(--line);border-radius:12px;background:var(--input);font-weight:600}
+.answer-row .unit{color:var(--muted);font-weight:600}
+.answer-row input.ok{border-color:var(--good);background:var(--good-bg)}
+.answer-row input.no{border-color:var(--bad);background:var(--bad-bg)}
+.check-btn{flex:none;background:var(--card);color:var(--teal-dark);border:1.5px solid var(--teal);
+  border-radius:99px;padding:6px 20px;font-weight:700;min-height:48px}
+.check-btn:disabled{opacity:.5;cursor:default}
+.model-btn{margin-top:14px;background:var(--amber-soft);color:var(--amber);border:1.5px solid var(--amber);
+  border-radius:99px;padding:6px 20px;font-weight:700}
+.hint{color:var(--muted);font-size:.9rem;margin-top:8px}
+
+textarea{width:100%;min-height:96px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;
+  background:var(--input);resize:vertical;line-height:1.8}
+.field{margin-top:12px}
+.field label{display:block;font-weight:700;margin-bottom:6px}
+.field input[type=text]{width:100%;min-height:50px;padding:8px 14px;border:1.5px solid var(--line);
+  border-radius:12px;background:var(--input);font-weight:600}
+.field textarea{min-height:64px}
+
+table.fn{border-collapse:collapse;margin:14px auto;width:min(420px,100%);text-align:center}
+table.fn th,table.fn td{border:1.5px solid var(--line);padding:8px 14px}
+table.fn th{background:var(--teal-soft);color:var(--teal-dark)}
+
+.verdict{display:none;margin-top:14px;border-radius:12px;padding:10px 14px;font-weight:600}
+.verdict.show{display:block}
+.verdict.ok{background:var(--good-bg);color:var(--good)}
+.verdict.no{background:var(--bad-bg);color:var(--bad)}
+.verdict .why{display:block;font-weight:500;color:var(--ink);margin-top:6px}
+.verdict .anscard{display:block;background:var(--card);border:1.5px solid var(--bad);color:var(--ink);
+  border-radius:10px;padding:8px 14px;margin-top:8px;font-weight:700}
+.verdict .firstnote{display:block;font-weight:500;color:var(--muted);font-size:.9rem;margin-top:6px}
+.model{display:none;margin-top:14px;background:var(--amber-soft);border-radius:12px;padding:12px 16px}
+.model.show{display:block}
+.model h3{margin:0 0 4px;font-size:1rem;color:var(--amber)}
+.model p{margin:4px 0}
+.selfgrade{display:none;margin-top:12px;align-items:center;gap:8px;flex-wrap:wrap}
+.selfgrade.show{display:flex}
+.selfgrade span{font-weight:700}
+.selfgrade button{min-width:52px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--input);font-weight:700}
+.selfgrade button.sel{background:var(--teal);border-color:var(--teal);color:#fff}
+@media (prefers-color-scheme:dark){.selfgrade button.sel{color:#0b1713}}
+
+.submit-zone{margin-top:28px;text-align:center}
+.big-btn{background:var(--teal);color:#fff;border:none;border-radius:14px;padding:14px 44px;
+  font-size:1.12rem;font-weight:700;min-height:56px;box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.big-btn{color:#0b1713}}
+.big-btn.secondary{background:var(--card);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.warn{display:none;margin:14px auto 0;max-width:560px;background:var(--bad-bg);color:var(--bad);
+  border-radius:12px;padding:10px 16px;font-weight:600}
+.warn.show{display:block}
+.warn button{margin-inline-start:10px;border:1.5px solid var(--bad);background:transparent;color:var(--bad);
+  border-radius:10px;padding:4px 16px;font-weight:700}
+
+.result{display:none;margin-top:28px;background:var(--card);border:2px solid var(--teal);
+  border-radius:18px;padding:22px;box-shadow:var(--shadow);text-align:center}
+.result.show{display:block}
+.result .who{color:var(--muted);margin:0}
+.result .score{font-size:2.6rem;font-weight:700;color:var(--teal-dark);line-height:1.3}
+.result .score small{font-size:1.2rem;color:var(--muted)}
+.breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0;text-align:center}
+.breakdown div{background:var(--teal-soft);border-radius:12px;padding:10px}
+.breakdown b{display:block;font-size:1.25rem;color:var(--teal-dark)}
+.breakdown span{color:var(--muted);font-size:.9rem}
+.result .pending{color:var(--amber);font-weight:700}
+
+/* scratch pad */
+.scratch-btn{flex:none;background:var(--card);color:var(--teal-dark);border:1.5px solid var(--teal);
+  border-radius:99px;padding:6px 18px;font-weight:700;box-shadow:var(--shadow)}
+.scratch{position:fixed;inset:0;z-index:50;background:rgba(10,20,16,.55);display:none;
+  align-items:flex-end;justify-content:center}
+.scratch.open{display:flex}
+.scratch-panel{background:var(--card);width:min(880px,100%);height:min(78vh,640px);
+  border-radius:20px 20px 0 0;padding:14px;display:flex;flex-direction:column;gap:10px;
+  padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.scratch-head{display:flex;align-items:center;gap:10px}
+.scratch-head h2{margin:0;font-size:1.1rem;flex:1}
+.scratch-head button{border:1.5px solid var(--line);background:var(--input);border-radius:10px;padding:6px 18px;font-weight:700}
+#pad{flex:1;width:100%;border:1.5px dashed var(--line);border-radius:14px;background:var(--input);touch-action:none}
+@media (max-width:560px){
+  body{font-size:16px}
+  .hero h1{font-size:1.25rem}
+  .opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .opts .opt{padding:10px}
+  .qcard{padding:14px}
+}
+</style>
+</head>
+<body><a href="index.html" style="position:fixed;top:12px;inset-inline-start:12px;z-index:99999;background:#1d4ed8;color:#fff;padding:10px 18px;border-radius:999px;font-family:inherit;font-size:16px;font-weight:700;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)">🏠 الرئيسية</a>
+<div class="wrap">
+
+  <div class="topbar" aria-label="تقدم الإجابة">
+    <div class="progress-row">
+      <span id="progressText">أجبت عن 0 من 34 فقرة</span>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <span id="progressPct">0٪</span>
+      <span class="live-score" id="liveScore" aria-live="polite">درجتي: 0 من 40</span>
+      <button class="scratch-btn" id="scratchBtn" type="button">✎ مسودة</button>
+    </div>
+  </div>
+
+  <header class="hero">
+    <h1>اختبار الرياضيات – الصف الخامس الابتدائي</h1>
+    <p class="sub">منطقة الباحة – الفصل الدراسي الأول للعام ١٤٤٧هـ</p>
+    <ul class="chips">
+      <li>الدرجة الكلية: 40</li>
+      <li>السؤال الأول: 13</li>
+      <li>السؤال الثاني: 9</li>
+      <li>السؤال الثالث: 6</li>
+      <li>السؤال الرابع: 12</li>
+    </ul>
+    <div class="name-row">
+      <label for="studentName">اسم الطالب/ة:</label>
+      <input id="studentName" type="text" autocomplete="name" placeholder="اكتب اسمك هنا">
+    </div>
+    <p class="note">يُصحَّح كل سؤال فور إجابتك: الأخضر للصواب والأحمر للخطأ مع بطاقة فيها الجواب الصحيح، وتُحسب الدرجة من أول محاولة وتتحدث مباشرة في الأعلى. أجب عن جميع الفقرات، ثم اضغط «تسليم الاختبار» في الأسفل. يمكنك استعمال زر «مسودة» في الأعلى للرسم والحساب في أي وقت.</p>
+  </header>
+
+  <main id="exam"></main>
+
+  <div class="submit-zone" id="submitZone">
+    <button class="big-btn" id="submitBtn" type="button">تسليم الاختبار</button>
+    <div class="warn" id="warnBox" role="alert"></div>
+  </div>
+
+  <section class="result" id="resultBox" aria-live="polite">
+    <p class="who" id="resultWho"></p>
+    <div class="score"><span id="finalScore">0</span> <small>من 40</small></div>
+    <p class="pending" id="pendingNote"></p>
+    <div class="breakdown" id="breakdown"></div>
+    <p>راجع إجاباتك في الأعلى: ستجد عند كل فقرة التصحيح أو نموذج الإجابة. في السؤال الرابع قارن إجابتك بالنموذج وامنح نفسك الدرجة التي تستحقها.</p>
+    <button class="big-btn secondary" id="retryBtn" type="button">إعادة الاختبار من جديد</button>
+  </section>
+
+</div>
+
+<div class="scratch" id="scratch" role="dialog" aria-label="مسودة للرسم والحساب">
+  <div class="scratch-panel">
+    <div class="scratch-head">
+      <h2>مسودة</h2>
+      <button id="padClear" type="button">مسح</button>
+      <button id="padClose" type="button">إغلاق</button>
+    </div>
+    <canvas id="pad"></canvas>
+  </div>
+</div>
+
+<script>
+"use strict";
+var F = function(n,d){return '<span class="frac"><i>'+n+'</i><i>'+d+'</i></span>';};
+var M = function(s){return '<span class="m">'+s+'</span>';};
+var V = '<span class="var">س</span>';
+
+/* ---------- البيانات: الأسئلة كما في ورقة الاختبار ---------- */
+var MCQ = [
+ {q:'خاصية الضرب المستعملة في '+M('35 × 2 = 2 × 35')+' هي:',
+  o:['التوزيع','التجميع','الإبدال','العنصر المحايد'], c:[2],
+  why:'تبديل ترتيب العددين المضروبين دون تغيير الناتج هو خاصية الإبدال.'},
+ {q:'يمثّل الماء سبعة أعشار كتلة جسم الإنسان، يُكتب هذا الكسر على صورة كسر عشري:',
+  o:[M('0.7'),M('0.10'),M('0.27'),M('0.71')], c:[0],
+  why:'سبعة أعشار = '+M('7/10')+' = '+M('0.7')+'.'},
+ {q:'لدى ناصر 140 قرصًا مدمجًا (CD)، ولدى فيصل مِثلا ما لدى ناصر من الأقراص المدمجة، فإن عدد الأقراص المدمجة لدى فيصل:',
+  o:['70','210','280','420'], c:[2],
+  why:'مِثلا العدد يعني ضعفه: '+M('140 × 2 = 280')+' قرصًا.'},
+ {q:'عند تقريب العدد '+M('4.32')+' إلى أقرب جزء من عشرة يكون الناتج:',
+  o:['4',M('4.3'),M('4.4'),'5'], c:[1],
+  why:'رقم الجزء من مئة هو 2 وهو أقل من 5، فيبقى رقم الجزء من عشرة كما هو: '+M('4.3')+'.'},
+ {q:'لدى سارة 8 أوراق نقدية من فئتي العشرة والخمسة الريالات، إذا كان مجموع قيمتها 45 ريالًا، فإن عدد الأوراق النقدية لديها من فئة العشرة ريالات هو:',
+  o:['واحدة','ثلاثة','أربعة','خمسة'], c:[0],
+  why:'ورقة واحدة من فئة العشرة و7 ورقات من فئة الخمسة: '+M('10 + 7×5 = 45')+' ريالًا، والمجموع 8 ورقات.'},
+ {q:'اشترت عبير تلفازًا بعد التخفيض بمبلغ قدره 1989 ريالًا، إذا كان السعر الأصلي للتلفاز قبل التخفيض يساوي 2499 ريالًا، فإن أفضل تقدير للمبلغ الذي وفّرته عبير عند شرائها هذا التلفاز هو:',
+  o:['500 ريال','1000 ريال','3000 ريال','4000 ريال'], c:[0],
+  why:'التوفير = '+M('2499 − 1989 = 510')+' ريالات، وأفضل تقدير له 500 ريال.'},
+ {q:'أنتج أحد مصانع السجاد '+M(F(26,5))+' مليون متر مربع العام الماضي. يمكن كتابة الكسر على صورة عدد كسري:',
+  o:[M('10'+F(3,4)),M('5'+F(1,5)),M('2'+F(3,6)),M('1'+F(1,4))], c:[1],
+  why:M('26 ÷ 5 = 5')+' والباقي 1، فيكون العدد الكسري '+M('5'+F(1,5))+'.'},
+ {q:'تحتوي سلة على 27 تفاحة، وقد أُكل عدد منها فبقي في السلة 9 تفاحات. فإن المعادلة التي تُستعمل لإيجاد عدد التفاح الذي أُكل من السلة هي:',
+  o:[M('27 + '+V+' = 9'),M(V+' − 27 = 9'),M('27 − '+V+' = 9'),M('9 + '+V+' = 27')], c:[2,3],
+  why:'المعادلة المباشرة هي '+M('27 − '+V+' = 9')+'، والمعادلة '+M('9 + '+V+' = 27')+' صحيحة أيضًا وتؤدي إلى العدد نفسه، لذا تُحتسب أيٌّ منهما.'},
+ {q:'مدرّج يتكوّن من 8 صفوف يتسع كل منها لـ 25 شخصًا، إذا كان المدرّج مليئًا بالأشخاص، فإن عدد الأشخاص في المدرّج يساوي:',
+  o:['17','33','100','200'], c:[3],
+  why:M('8 × 25 = 200')+' شخص.'},
+ {q:'موجز أخبار إذاعي مدته '+M('4'+F(3,10))+' دقائق، أيٌّ مما يأتي يمثّل طريقة أخرى لكتابة العدد الكسري '+M('4'+F(3,10))+'؟',
+  o:[M(F(7,10)),M(F(12,10)),M(F(40,10)),M(F(43,10))], c:[3],
+  why:M('4'+F(3,10)+' = '+(F(40,10))+' + '+(F(3,10))+' = '+(F(43,10)))+'.'},
+ {q:'أعدّت هيفاء 4 قطع عجين للفطائر، وصنعت من كل واحدة منها 12 فطيرة. إذا كان عدد الضيوف 24 شخصًا، فإن عدد الفطائر لكل شخص منهم هي:',
+  o:['فطيرتان','ثلاثة فطائر','أربعة فطائر','خمسة فطائر'], c:[0],
+  why:'عدد الفطائر كلها '+M('4 × 12 = 48')+'، ونصيب الشخص '+M('48 ÷ 24 = 2')+' فطيرتان.'},
+ {q:'خرج 50 طالبًا في رحلة ميدانية في حافلات صغيرة تتسع كل منها لـ 8 طلاب. فإن عدد الحافلات التي خرجت في الرحلة:',
+  o:['5','7','9','11'], c:[1],
+  why:M('50 ÷ 8 = 6')+' والباقي طالبان، فيحتاجان إلى حافلة إضافية، فيكون العدد 7 حافلات.'},
+ {q:'قرأ فارس 28 صفحة من كتاب لغتي، إذا قرأ خالد '+V+' صفحة زيادةً على ما قرأه فارس، فإنه يمكن كتابة عبارة جبرية تمثّل عدد الصفحات التي قرأها خالد:',
+  o:[M('28 ÷ '+V),M('28'+V),M('28 + '+V),M('28 − '+V)], c:[2],
+  why:'زيادة '+V+' على 28 تعني الجمع: '+M('28 + '+V)+'.'}
+];
+
+var TF = [
+ {q:M('0.647 &gt; 0.652'), c:false,
+  why:'العبارة خاطئة؛ فالعدد '+M('0.647')+' أصغر من العدد '+M('0.652')+'.'},
+ {q:M('10.9 + 3 + 0.1 = 14'), c:true,
+  why:'العبارة صحيحة؛ فالمجموع '+M('10.9 + 0.1 = 11')+' ثم '+M('11 + 3 = 14')+'.'},
+ {q:'يُكتب العدد (5 و87 من ألف) بالصيغة القياسية على الصورة '+M('5.87')+'.', c:false,
+  why:'العبارة خاطئة؛ فالصيغة القياسية هي '+M('5.087')+' لأن 87 من ألف تُكتب في منازل الجزء من ألف.'},
+ {q:'يُراد تقطيع حبل طوله 6 متر إلى خمس قطع متساوية، فإن طول القطعة الواحدة يساوي '+M('1'+F(1,5))+' مترًا.', c:true,
+  why:'العبارة صحيحة؛ فطول القطعة '+M('6 ÷ 5 = '+F(6,5)+' = 1'+F(1,5))+' متر.'},
+ {q:M(F(6,8)+' &gt; '+F(3,8)), c:true,
+  why:'العبارة صحيحة؛ فالكسرين لهما المقام نفسه، و'+M(F(6,8))+' أكبر لأن بسطه أكبر.'},
+ {q:'دفع 10 طلاب 120 ريالًا ثمن تذاكر دخول إلى معرض فني، فإن ثمن التذكرة الواحدة يساوي 12 ريالًا.', c:true,
+  why:'العبارة صحيحة؛ فثمن التذكرة '+M('120 ÷ 10 = 12')+' ريالًا.'},
+ {q:'يُقرَّب الكسر '+M(F(6,7))+' إلى الصفر.', c:false,
+  why:'العبارة خاطئة؛ فالكسر '+M(F(6,7))+' أكبر من النصف وقريب من الواحد، فيُقرَّب إلى 1 لا إلى الصفر.'}
+];
+
+var SHORT2 = [
+ {tag:'(ب)', q:'رتّب من الأصغر إلى الأكبر ارتفاعات الأشجار المختلفة بالأمتار: '+M('9.8 ، 10 ، 10.2 ، 9.6')+'؟',
+  type:'seq', ans:[9.6,9.8,10,10.2], ph:'اكتب الأعداد مرتبة ومفصولة بمسافة',
+  hint:'افصل بين الأعداد بمسافة، واستعمل النقطة للفاصلة العشرية.',
+  why:'الترتيب من الأصغر إلى الأكبر: '+M('9.6 ، 9.8 ، 10 ، 10.2')+'.'},
+ {tag:'(ج)', q:'أعاد البائع لخالد 40 ريالًا بعد أن اشترى دراجة بـ 200 ريال، وخوذة بـ 60 ريالًا. ما المبلغ الذي كان مع خالد قبل الشراء؟',
+  type:'num', ans:300, unit:'ريال', ph:'اكتب المبلغ',
+  why:'المبلغ قبل الشراء = '+M('200 + 60 + 40 = 300')+' ريال.'}
+];
+
+var FILL = [
+ {q:'ناتج ضرب '+M('600 × 70')+' ذهنيًا =', type:'num', ans:42000, ph:'اكتب الناتج',
+  why:M('6 × 7 = 42')+' ثم نضيف ثلاثة أصفار، فيكون الناتج 42000.'},
+ {q:'تقدير ناتج قسمة '+M('300 ÷ 59')+' هو:', type:'num', ans:5, ph:'اكتب التقدير',
+  why:'نقرّب 59 إلى 60، فيكون التقدير '+M('300 ÷ 60 = 5')+'.'},
+ {q:'وُزِّع يوسف 7500 ريالًا على أبنائه الثلاثة بالتساوي، فإن نصيب كل منهم يساوي:', type:'num', ans:2500, unit:'ريال', ph:'اكتب النصيب',
+  why:M('7500 ÷ 3 = 2500')+' ريال لكل واحد منهم.'},
+ {q:'أجابت هند إجابة صحيحة عن 11 سؤالًا في مسابقة الأولمبياد الوطني للرياضيات، إذا كان لكل سؤال 5 درجات، فإن الدرجة التي حصلت عليها هند هي:',
+  type:'num', ans:55, unit:'درجة', ph:'اكتب الدرجة',
+  why:M('11 × 5 = 55')+' درجة.'},
+ {q:'قيمة العبارة '+M('14 − 2 × 3')+' =', type:'num', ans:8, ph:'اكتب القيمة',
+  why:'نبدأ بالضرب قبل الطرح: '+M('2 × 3 = 6')+' ثم '+M('14 − 6 = 8')+'.'},
+ {q:'يمكن كتابة معادلة الضرب للعبارة (عُمر ياسر ضعف عُمر سليمان. إذا كان عُمر ياسر 20 عامًا، فكم عُمر سليمان؟) على الصورة:',
+  type:'eq', ph:'اكتب المعادلة مستعملًا س لعمر سليمان',
+  why:'إذا رمزنا لعمر سليمان بالرمز '+V+' فالمعادلة هي '+M('2 × '+V+' = 20')+'.'}
+];
+
+var ESSAY = [
+ {q:'العدد '+M('3<u class="digit">5</u>1306200492'),
+  fields:[{label:'(أ) سمِّ منزلة الرقم الذي تحته خط؟'},{label:'(ب) اكتب قيمته المنزلية؟'}],
+  model:'<p>(أ) الرقم 5 يقع في منزلة <b>عشرات المليارات</b>.</p><p>(ب) قيمته المنزلية = '+M('50000000000')+'.</p>'},
+ {q:'استعمل الموازنة لإيجاد التكلفة الكلية لشراء دفتر ثمنه '+M('3.9')+' ريالات وقلم ثمنه '+M('2.4')+' ريال. اشرح الخطوات التي استعملتها.',
+  fields:[{label:'إجابتك:', area:true}],
+  model:'<p>أضيف '+M('0.1')+' إلى ثمن الدفتر فيصبح '+M('3.9 + 0.1 = 4')+' ريالات، وأنقص '+M('0.1')+' من ثمن القلم فيصبح '+M('2.4 − 0.1 = 2.3')+' ريال.</p><p>التكلفة الكلية = '+M('4 + 2.3 = 6.3')+' ريالات.</p>'},
+ {q:'عند خيّاط قطعة قماش طولها 35 مترًا.',
+  fields:[{label:'(أ) كم قطعة طولها 11 مترًا يمكن أن يقص؟'},{label:'(ب) هل تبقى أي قماش من القطعة الأصلية؟'}],
+  model:'<p>(أ) '+M('35 ÷ 11 = 3')+' والباقي 2، فيمكن أن يقص <b>3 قطع</b>.</p><p>(ب) نعم، يتبقى <b>متران</b> من القماش.</p>'},
+ {q:'أوجد ناتج كلٍّ مما يلي:',
+  fields:[{label:'(أ) '+M('104 × 12')+' ='},{label:'(ب) '+M('216 ÷ 18')+' ='}],
+  model:'<p>(أ) '+M('104 × 12 = 1248')+'</p><p>(ب) '+M('216 ÷ 18 = 12')+'</p>'},
+ {q:'لدى عثمان عدد من نماذج الطائرات يزيد 7 على عدد النماذج لدى أخيه. أكمل جدول الدالة التالي:'+
+    '<table class="fn"><tr><th>المدخلات ('+V+')</th><th>'+M(V+' + 7')+'</th><th>المخرجات</th></tr>'+
+    '<tr><td>5</td><td>؟</td><td>؟</td></tr><tr><td>8</td><td>؟</td><td>؟</td></tr></table>',
+  fields:[{label:'المخرجات عندما تكون المدخلات 5:'},{label:'المخرجات عندما تكون المدخلات 8:'}],
+  model:'<table class="fn"><tr><th>المدخلات ('+V+')</th><th>'+M(V+' + 7')+'</th><th>المخرجات</th></tr>'+
+        '<tr><td>5</td><td>'+M('5 + 7')+'</td><td><b>12</b></td></tr>'+
+        '<tr><td>8</td><td>'+M('8 + 7')+'</td><td><b>15</b></td></tr></table>'},
+ {q:'اكتب عددين مجموعهما 12 وحاصل ضربهما 32، استعمل خطة حل المسألة المناسبة لإيجاد ذلك.',
+  fields:[{label:'افهم:',area:true},{label:'خطّط:',area:true},{label:'حلّ:',area:true},{label:'تحقّق:',area:true}],
+  model:'<p><b>افهم:</b> المطلوب عددان مجموعهما 12 وحاصل ضربهما 32.</p>'+
+        '<p><b>خطّط:</b> أجرّب أزواج الأعداد التي مجموعها 12 وأختبر حاصل ضربها.</p>'+
+        '<p><b>حلّ:</b> العددان هما <b>4 و8</b>.</p>'+
+        '<p><b>تحقّق:</b> '+M('4 + 8 = 12')+' و'+M('4 × 8 = 32')+'، فالإجابة صحيحة.</p>'}
+];
+
+/* ---------- بناء الصفحة ---------- */
+var LETTERS = ['أ','ب','ج','د'];
+var exam = document.getElementById('exam');
+var items = []; /* {kind, card, answered(), grade()} */
+
+function el(html){var d=document.createElement('div');d.innerHTML=html;return d.firstElementChild;}
+function section(title, marks, intro){
+  var s = el('<section class="qsec"><div class="sec-head"><h2>'+title+'</h2>'+
+    '<span class="marks">'+marks+'</span><p>'+intro+'</p></div></section>');
+  exam.appendChild(s); return s;
+}
+function card(num, qhtml, mark){
+  return el('<article class="qcard"><div class="qhead"><span class="qnum">'+num+'</span>'+
+    '<div class="qtext">'+qhtml+'</div><span class="qmark">'+mark+'</span></div></article>');
+}
+
+/* السؤال الأول */
+var s1 = section('السؤال الأول','13 درجة','اختر الإجابة الصحيحة لكل مما يلي:');
+MCQ.forEach(function(item,i){
+  var c = card(i+1, item.q, 'درجة واحدة');
+  var opts = el('<div class="opts" role="radiogroup"></div>');
+  var ansText = item.c.map(function(j){return '('+LETTERS[j]+') '+item.o[j];}).join(' أو ');
+  var it = {kind:'mcq',sec:0,card:c,firstScore:null,attempts:0,
+    answered:function(){return !!c.querySelector('input:checked');},
+    grade:function(){
+      opts.querySelectorAll('.opt').forEach(function(l){
+        l.classList.add('locked'); l.querySelector('input').disabled = true;
+      });
+      if(it.firstScore===null){
+        var sel = c.querySelector('input:checked');
+        if(sel){ it.check(+sel.value); }
+        else{
+          it.firstScore = 0;
+          item.c.forEach(function(j){opts.querySelectorAll('.opt')[j].classList.add('correct');});
+          c.classList.remove('ok'); c.classList.add('no');
+          showVerdict(v,false,ansText,item.why,it);
+        }
+      }
+      return it.firstScore;
+    }};
+  it.check = function(selIdx){
+    var ok = item.c.indexOf(selIdx)>=0;
+    it.attempts++;
+    if(it.firstScore===null) it.firstScore = ok?1:0;
+    var labs = opts.querySelectorAll('.opt');
+    labs.forEach(function(l){l.classList.remove('sel','correct','wrong');});
+    labs[selIdx].classList.add(ok?'correct':'wrong');
+    if(!ok) item.c.forEach(function(j){labs[j].classList.add('correct');});
+    c.classList.toggle('ok',ok); c.classList.toggle('no',!ok);
+    c.classList.remove('missing');
+    showVerdict(v,ok,ansText,item.why,it);
+    updateProgress(); updateLiveScore();
+  };
+  item.o.forEach(function(o,j){
+    var lab = el('<label class="opt"><input type="radio" name="mcq'+i+'" value="'+j+'">'+
+      '<span class="letter">'+LETTERS[j]+'</span><span>'+o+'</span></label>');
+    lab.querySelector('input').addEventListener('change',function(){
+      if(submitted) return;
+      it.check(j);
+    });
+    opts.appendChild(lab);
+  });
+  c.appendChild(opts);
+  var v = el('<div class="verdict" aria-live="polite"></div>'); c.appendChild(v);
+  s1.appendChild(c);
+  items.push(it);
+});
+
+/* السؤال الثاني */
+var s2 = section('السؤال الثاني','9 درجات','(أ) ضع كلمة صح أمام العبارة الصحيحة، وكلمة خطأ أمام العبارة الخاطئة في كل مما يلي:');
+TF.forEach(function(item,i){
+  var c = card(i+1, item.q, 'درجة واحدة');
+  var opts = el('<div class="opts tf" role="radiogroup"></div>');
+  var correctIdx = item.c?0:1;
+  var ansText = item.c?'صح':'خطأ';
+  var it = {kind:'tf',sec:1,card:c,firstScore:null,attempts:0,
+    answered:function(){return !!c.querySelector('input:checked');},
+    grade:function(){
+      opts.querySelectorAll('.opt').forEach(function(l){
+        l.classList.add('locked'); l.querySelector('input').disabled = true;
+      });
+      if(it.firstScore===null){
+        var sel = c.querySelector('input:checked');
+        if(sel){ it.check(+sel.value); }
+        else{
+          it.firstScore = 0;
+          opts.querySelectorAll('.opt')[correctIdx].classList.add('correct');
+          c.classList.remove('ok'); c.classList.add('no');
+          showVerdict(v,false,ansText,item.why,it);
+        }
+      }
+      return it.firstScore;
+    }};
+  it.check = function(selIdx){
+    var ok = selIdx===correctIdx;
+    it.attempts++;
+    if(it.firstScore===null) it.firstScore = ok?1:0;
+    var labs = opts.querySelectorAll('.opt');
+    labs.forEach(function(l){l.classList.remove('sel','correct','wrong');});
+    labs[selIdx].classList.add(ok?'correct':'wrong');
+    if(!ok) labs[correctIdx].classList.add('correct');
+    c.classList.toggle('ok',ok); c.classList.toggle('no',!ok);
+    c.classList.remove('missing');
+    showVerdict(v,ok,ansText,item.why,it);
+    updateProgress(); updateLiveScore();
+  };
+  ['صح','خطأ'].forEach(function(o,j){
+    var lab = el('<label class="opt"><input type="radio" name="tf'+i+'" value="'+j+'"><span>'+o+'</span></label>');
+    lab.querySelector('input').addEventListener('change',function(){
+      if(submitted) return;
+      it.check(j);
+    });
+    opts.appendChild(lab);
+  });
+  c.appendChild(opts);
+  var v = el('<div class="verdict" aria-live="polite"></div>'); c.appendChild(v);
+  s2.appendChild(c);
+  items.push(it);
+});
+SHORT2.forEach(function(item){ addShort(s2, item, item.tag, 1); });
+
+/* السؤال الثالث */
+var s3 = section('السؤال الثالث','6 درجات','أكمل الفراغات التالية:');
+FILL.forEach(function(item,i){ addShort(s3, item, i+1, 2); });
+
+function shortAnswerText(item){
+  if(item.type==='num') return item.ans+(item.unit?' '+item.unit:'');
+  if(item.type==='seq') return M(item.ans.join(' ، '));
+  if(item.type==='eq') return M('2 × '+V+' = 20');
+  return '';
+}
+function addShort(sec, item, num, secIdx){
+  var c = card(num, item.q, 'درجة واحدة');
+  var row = el('<div class="answer-row"><input type="text" inputmode="text" autocomplete="off" '+
+    'placeholder="'+(item.ph||'اكتب إجابتك')+'" aria-label="إجابتك">'+
+    (item.unit?'<span class="unit">'+item.unit+'</span>':'')+
+    '<button type="button" class="check-btn">تحقق</button></div>');
+  var input = row.querySelector('input');
+  var checkBtn = row.querySelector('.check-btn');
+  c.appendChild(row);
+  if(item.hint) c.appendChild(el('<div class="hint">'+item.hint+'</div>'));
+  var v = el('<div class="verdict" aria-live="polite"></div>'); c.appendChild(v);
+  sec.appendChild(c);
+  var ansText = shortAnswerText(item);
+  var lastChecked = null;
+  var it = {kind:'short',sec:secIdx,card:c,firstScore:null,attempts:0,
+    answered:function(){return input.value.trim()!=='';},
+    grade:function(){
+      input.disabled = true; checkBtn.disabled = true;
+      if(it.firstScore===null){
+        if(it.answered()){ it.check(true); }
+        else{
+          it.firstScore = 0;
+          input.classList.remove('ok'); input.classList.add('no');
+          c.classList.remove('ok'); c.classList.add('no');
+          showVerdict(v,false,ansText,item.why,it);
+        }
+      }
+      return it.firstScore;
+    }};
+  it.check = function(force){
+    var val = input.value.trim();
+    if(!val) return;
+    if(!force && val===lastChecked) return;
+    lastChecked = val;
+    var ok = checkShort(item, val);
+    it.attempts++;
+    if(it.firstScore===null) it.firstScore = ok?1:0;
+    input.classList.toggle('ok',ok); input.classList.toggle('no',!ok);
+    c.classList.toggle('ok',ok); c.classList.toggle('no',!ok);
+    c.classList.remove('missing');
+    showVerdict(v,ok,ansText,item.why,it);
+    updateProgress(); updateLiveScore();
+  };
+  input.addEventListener('input',function(){
+    updateProgress();
+    if(input.value.trim()===''){
+      lastChecked = null;
+      input.classList.remove('ok','no');
+      c.classList.remove('ok','no');
+      v.className = 'verdict'; v.innerHTML = '';
+    }
+  });
+  input.addEventListener('blur',function(){ if(!submitted) it.check(false); });
+  input.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){ e.preventDefault(); if(!submitted) it.check(false); }
+  });
+  checkBtn.addEventListener('click',function(){ if(!submitted) it.check(false); });
+  items.push(it);
+}
+
+/* السؤال الرابع */
+var s4 = section('السؤال الرابع','12 درجة','أجب على الأسئلة التالية:');
+var essayGrades = ESSAY.map(function(){return null;});
+ESSAY.forEach(function(item,i){
+  var c = card(i+1, item.q, 'درجتان');
+  item.fields.forEach(function(f){
+    var wrap = el('<div class="field"><label>'+f.label+'</label>'+
+      (f.area?'<textarea></textarea>':'<input type="text" autocomplete="off">')+'</div>');
+    wrap.querySelector('textarea,input').addEventListener('input', updateProgress);
+    c.appendChild(wrap);
+  });
+  var modelBtn = el('<button type="button" class="model-btn">عرض الإجابة النموذجية</button>');
+  c.appendChild(modelBtn);
+  var model = el('<div class="model"><h3>نموذج الإجابة</h3>'+item.model+'</div>');
+  c.appendChild(model);
+  var sg = el('<div class="selfgrade"><span>درجتي في هذه الفقرة (من 2):</span></div>');
+  [0,0.5,1,1.5,2].forEach(function(g){
+    var b = el('<button type="button">'+fmt(g)+'</button>');
+    b.addEventListener('click',function(){
+      essayGrades[i]=g;
+      sg.querySelectorAll('button').forEach(function(x){x.classList.remove('sel');});
+      b.classList.add('sel');
+      updateLiveScore();
+      refreshResult();
+    });
+    sg.appendChild(b);
+  });
+  c.appendChild(sg);
+  modelBtn.addEventListener('click',function(){
+    model.classList.add('show'); sg.classList.add('show');
+    modelBtn.style.display = 'none';
+  });
+  s4.appendChild(c);
+  items.push({kind:'essay',sec:3,card:c,firstScore:null,attempts:0,
+    answered:function(){
+      return Array.prototype.some.call(c.querySelectorAll('textarea,input[type=text]'),
+        function(x){return x.value.trim()!=='';});
+    },
+    grade:function(){
+      c.querySelectorAll('textarea,input[type=text]').forEach(function(x){x.disabled=true;});
+      model.classList.add('show'); sg.classList.add('show');
+      modelBtn.style.display = 'none';
+      return 0;
+    }});
+});
+
+function showVerdict(v, ok, ansText, why, it){
+  v.className = 'verdict show '+(ok?'ok':'no');
+  var html = ok ? '✓ إجابة صحيحة' : '✗ إجابة غير صحيحة';
+  if(!ok) html += '<span class="anscard">الجواب الصحيح: '+ansText+'</span>';
+  html += '<span class="why">'+why+'</span>';
+  if(it && it.attempts>1)
+    html += '<span class="firstnote">درجتك في هذه الفقرة تُحسب من أول محاولة: '+
+      fmt(it.firstScore)+' من 1، وإعادة المحاولة للتعلم فقط.</span>';
+  v.innerHTML = html;
+}
+function updateLiveScore(){
+  var auto = 0;
+  items.forEach(function(it){
+    if(it.sec<3 && it.firstScore!==null && it.firstScore!==undefined) auto += it.firstScore;
+  });
+  var essay = (typeof essayGrades!=='undefined' && essayGrades) ?
+    essayGrades.reduce(function(a,g){return a+(g||0);},0) : 0;
+  var elx = document.getElementById('liveScore');
+  if(elx) elx.textContent = 'درجتي: '+fmt(auto+essay)+' من 40';
+}
+function fmt(n){ return (Math.round(n*10)/10).toString().replace(/\.0$/,''); }
+
+/* ---------- التحقق من الإجابات القصيرة ---------- */
+function normalizeDigits(s){
+  return s.replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);})
+          .replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d);})
+          .replace(/٫/g,'.').replace(/٬/g,',');
+}
+function extractNumbers(s){
+  s = normalizeDigits(s);
+  /* إزالة فواصل الآلاف: 42,000 أو 42 000 */
+  var prev;
+  do{ prev=s; s=s.replace(/(\d)[,\s](\d{3})(?!\d)/g,'$1$2'); }while(s!==prev);
+  var m = s.match(/\d+(?:\.\d+)?/g);
+  return m?m.map(Number):[];
+}
+function checkShort(item, raw){
+  var s = raw.trim();
+  if(!s) return false;
+  if(item.type==='num'){
+    if(item.ans===300 && /ثلاث\s*مائة|ثلاثمائة|ثلثمائة/.test(s)) return true;
+    var nums = extractNumbers(s);
+    return nums.length>=1 && Math.abs(nums[0]-item.ans)<1e-9;
+  }
+  if(item.type==='seq'){
+    var nums = extractNumbers(s.replace(/،/g,' '));
+    /* قبول الفاصلة العشرية المكتوبة بفاصلة: 9,6 9,8 10 10,2 */
+    if(nums.length===7) nums=[nums[0]+nums[1]/10,nums[2]+nums[3]/10,nums[4],nums[5]+nums[6]/10];
+    if(nums.length!==item.ans.length) return false;
+    return item.ans.every(function(a,i){return Math.abs(nums[i]-a)<1e-9;});
+  }
+  if(item.type==='eq'){
+    var t = normalizeDigits(s).replace(/\s+/g,'')
+      .replace(/[×xX*·.]/g,'*').replace(/−/g,'-');
+    var accepted = ['2*س=20','س*2=20','20=2*س','20=س*2','2س=20','س2=20','20=2س','20=س2'];
+    return accepted.indexOf(t)>=0;
+  }
+  return false;
+}
+
+/* ---------- التقدم والتسليم ---------- */
+var submitted = false;
+var autoScores = [0,0,0];
+var SEC_NAMES = ['السؤال الأول','السؤال الثاني','السؤال الثالث','السؤال الرابع'];
+var SEC_MAX = [13,9,6,12];
+
+function updateProgress(){
+  var done = items.filter(function(it){return it.answered();}).length;
+  document.getElementById('progressText').textContent =
+    'أجبت عن '+done+' من '+items.length+' فقرة';
+  var pct = Math.round(done/items.length*100);
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressPct').textContent = pct+'٪';
+}
+updateProgress();
+updateLiveScore();
+
+var warnBox = document.getElementById('warnBox');
+document.getElementById('submitBtn').addEventListener('click',function(){
+  if(submitted) return;
+  var missing = items.filter(function(it){return !it.answered();});
+  var name = document.getElementById('studentName').value.trim();
+  if((missing.length || !name) && !warnBox.dataset.armed){
+    warnBox.dataset.armed = '1';
+    var msg = '';
+    if(!name) msg += 'لم تكتب اسمك. ';
+    if(missing.length) msg += 'بقيت '+missing.length+' فقرة دون إجابة. ';
+    warnBox.innerHTML = msg+'هل تريد التسليم على أي حال؟'+
+      '<button type="button" id="confirmSubmit">نعم، سلّم</button>';
+    warnBox.classList.add('show');
+    items.forEach(function(it){it.card.classList.toggle('missing',!it.answered());});
+    if(missing.length) missing[0].card.scrollIntoView({behavior:'smooth',block:'center'});
+    document.getElementById('confirmSubmit').addEventListener('click',doSubmit);
+    return;
+  }
+  doSubmit();
+});
+
+function doSubmit(){
+  if(submitted) return;
+  submitted = true;
+  warnBox.classList.remove('show');
+  items.forEach(function(it){
+    it.card.classList.remove('missing');
+    var g = it.grade();
+    if(it.sec<3) autoScores[it.sec]+=g;
+  });
+  document.getElementById('submitZone').style.display='none';
+  document.getElementById('resultBox').classList.add('show');
+  var name = document.getElementById('studentName').value.trim();
+  document.getElementById('resultWho').textContent = name?('نتيجة الطالب/ة: '+name):'نتيجتك';
+  updateLiveScore();
+  refreshResult();
+  document.getElementById('resultBox').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function refreshResult(){
+  if(!submitted) return;
+  var essayTotal = essayGrades.reduce(function(a,g){return a+(g||0);},0);
+  var pending = essayGrades.filter(function(g){return g===null;}).length;
+  var total = autoScores[0]+autoScores[1]+autoScores[2]+essayTotal;
+  document.getElementById('finalScore').textContent = fmt(total);
+  document.getElementById('pendingNote').textContent = pending?
+    ('بقيت '+pending+' فقرة من السؤال الرابع بانتظار منح الدرجة بعد مقارنة إجابتك بالنموذج.'):'';
+  var scores = [autoScores[0],autoScores[1],autoScores[2],essayTotal];
+  document.getElementById('breakdown').innerHTML = SEC_NAMES.map(function(n,i){
+    return '<div><b>'+fmt(scores[i])+' / '+SEC_MAX[i]+'</b><span>'+n+'</span></div>';
+  }).join('');
+}
+
+document.getElementById('retryBtn').addEventListener('click',function(){
+  location.reload();
+});
+
+/* ---------- المسودة ---------- */
+var scratch = document.getElementById('scratch');
+var pad = document.getElementById('pad');
+var ctx = pad.getContext('2d');
+var drawing = false, last = null;
+function sizePad(){
+  var r = pad.getBoundingClientRect(), dpr = window.devicePixelRatio||1;
+  var img = null;
+  if(pad.width>0){ try{img=ctx.getImageData(0,0,pad.width,pad.height);}catch(e){} }
+  pad.width = Math.max(300,Math.round(r.width*dpr));
+  pad.height = Math.max(200,Math.round(r.height*dpr));
+  ctx.lineWidth = 2.2*dpr; ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--ink')||'#17251f';
+  if(img) ctx.putImageData(img,0,0);
+}
+document.getElementById('scratchBtn').addEventListener('click',function(){
+  scratch.classList.add('open'); sizePad();
+});
+document.getElementById('padClose').addEventListener('click',function(){
+  scratch.classList.remove('open');
+});
+document.getElementById('padClear').addEventListener('click',function(){
+  ctx.clearRect(0,0,pad.width,pad.height);
+});
+scratch.addEventListener('click',function(e){ if(e.target===scratch) scratch.classList.remove('open'); });
+function padPos(e){
+  var r = pad.getBoundingClientRect(), dpr = window.devicePixelRatio||1;
+  return {x:(e.clientX-r.left)*dpr, y:(e.clientY-r.top)*dpr};
+}
+pad.addEventListener('pointerdown',function(e){
+  drawing=true; last=padPos(e); pad.setPointerCapture(e.pointerId);
+  ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(last.x+0.1,last.y+0.1); ctx.stroke();
+});
+pad.addEventListener('pointermove',function(e){
+  if(!drawing) return;
+  var p=padPos(e);
+  ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke();
+  last=p;
+});
+['pointerup','pointercancel'].forEach(function(ev){
+  pad.addEventListener(ev,function(){drawing=false;});
+});
+</script>
+</body>
+</html>

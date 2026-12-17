@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>اختبار إلكتروني رياضيات رابع – حفر الباطن 1447</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef2f5; --card:#ffffff; --ink:#17242e; --muted:#5b6b78;
+    --line:#d7e0e7; --brand:#0c6b6e; --brand-dark:#084f52; --brand-soft:#e2f1f1;
+    --accent:#c47b12; --accent-soft:#fdf0dc;
+    --good:#177245; --good-soft:#e3f3e9; --bad:#b3261e; --bad-soft:#fbe7e5;
+    --input-bg:#fbfcfd; --shadow:0 2px 10px rgba(18,42,54,.07);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#10181e; --card:#1a242d; --ink:#ecf2f6; --muted:#a7b6c2;
+      --line:#31414f; --brand:#35b6ba; --brand-dark:#7fd3d6; --brand-soft:#17363a;
+      --accent:#e8a33d; --accent-soft:#3a2c14;
+      --good:#5fce8f; --good-soft:#173325; --bad:#ff8a80; --bad-soft:#3d1d1a;
+      --input-bg:#141e26; --shadow:0 2px 10px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+    line-height:1.75; font-size:17px;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{min-height:2.75rem;cursor:pointer}
+  .wrap{max-width:880px;margin:0 auto;padding:18px 14px 48px}
+  .eq{direction:ltr;unicode-bidi:isolate;display:inline-block;font-weight:600;letter-spacing:.02em}
+  .eq u{text-decoration-thickness:2px;text-underline-offset:4px}
+
+  /* progress */
+  .progress-bar{
+    position:sticky;top:0;z-index:20;background:var(--card);
+    border-bottom:1px solid var(--line);padding:10px 14px calc(10px);
+    box-shadow:var(--shadow);
+  }
+  .progress-inner{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .progress-label{font-size:.92rem;font-weight:600;white-space:nowrap}
+  .score-chip{background:var(--brand-soft);color:var(--brand-dark);border-radius:99px;
+    padding:2px 14px;font-size:.92rem;font-weight:700;white-space:nowrap}
+  .track{flex:1;min-width:110px;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+  .fill{height:100%;width:0;background:var(--brand);border-radius:99px;transition:width .35s ease}
+  @media (prefers-reduced-motion:reduce){.fill{transition:none}html{scroll-behavior:auto}}
+
+  header.exam-head{
+    background:var(--brand-dark);color:#fff;border-radius:18px;
+    padding:26px 24px 22px;margin:18px 0 16px;box-shadow:var(--shadow);
+  }
+  @media (prefers-color-scheme: dark){header.exam-head{background:#0d3a3d;color:#eaf6f6}}
+  header.exam-head h1{margin:0 0 6px;font-size:1.55rem;line-height:1.5;font-weight:700}
+  header.exam-head p{margin:0;opacity:.92}
+  .head-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .head-meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+    padding:2px 14px;border-radius:99px;font-size:.92rem;font-weight:600}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:20px 22px;margin:0 0 16px;box-shadow:var(--shadow)}
+  .teacher-note{border:1px dashed var(--accent);background:var(--accent-soft);
+    border-radius:14px;padding:12px 18px;margin:0 0 16px;font-size:.95rem}
+  .teacher-note b{color:var(--accent)}
+
+  .student-grid{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+  @media (max-width:560px){.student-grid{grid-template-columns:1fr}}
+  label.field{display:block;font-weight:600;margin-bottom:6px}
+  .text-input,select,textarea{
+    width:100%;background:var(--input-bg);border:1.5px solid var(--line);
+    border-radius:12px;padding:10px 14px;min-height:3rem;
+  }
+  .text-input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
+  .text-input.invalid{border-color:var(--bad);outline:2px solid var(--bad-soft)}
+  textarea{min-height:96px;resize:vertical;line-height:1.8}
+
+  h2.section-title{font-size:1.28rem;margin:30px 0 4px;color:var(--brand-dark)}
+  .section-sub{color:var(--muted);margin:0 0 16px}
+  .q{scroll-margin-top:76px}
+  .q-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:10px}
+  .q-num{flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:var(--brand-soft);
+    color:var(--brand-dark);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+  .q-prompt{font-size:1.08rem;font-weight:600;padding-top:4px}
+  .q-mark{margin-inline-start:auto;flex:0 0 auto;color:var(--muted);font-size:.88rem;
+    border:1px solid var(--line);border-radius:99px;padding:0 12px;white-space:nowrap}
+
+  .answer-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .answer-row .text-input{width:220px;max-width:100%;text-align:center;font-size:1.2rem;font-weight:700;direction:ltr}
+  .unit{color:var(--muted);font-weight:600}
+
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+  @media (max-width:560px){.options{grid-template-columns:1fr}}
+  .opt{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);
+    border-radius:14px;padding:12px 16px;min-height:3.4rem;cursor:pointer;background:var(--input-bg)}
+  .opt:hover{border-color:var(--brand)}
+  .opt input{width:22px;height:22px;accent-color:var(--brand);flex:0 0 auto;margin:0}
+  .opt .letter{flex:0 0 auto;width:32px;height:32px;border-radius:50%;background:var(--brand-soft);
+    color:var(--brand-dark);font-weight:700;display:flex;align-items:center;justify-content:center}
+  .opt .opt-text{font-weight:600;font-size:1.05rem}
+  .opt:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
+  .opt.correct{border-color:var(--good);background:var(--good-soft)}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .opt.correct:has(input:checked){border-color:var(--good);background:var(--good-soft)}
+  .opt.wrong:has(input:checked){border-color:var(--bad);background:var(--bad-soft)}
+  .opt.disabled{cursor:default}
+
+  table.data{border-collapse:collapse;margin:12px auto;min-width:min(420px,100%)}
+  table.data caption{font-weight:700;padding-bottom:8px}
+  table.data th,table.data td{border:1px solid var(--line);padding:8px 16px;text-align:center}
+  table.data th{background:var(--brand-soft);color:var(--brand-dark)}
+  .chart-box{text-align:center;margin:10px 0 4px}
+  .chart-box svg{max-width:100%;height:auto}
+  .chart-title{font-weight:700;margin-bottom:4px}
+
+  .order-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  @media (max-width:560px){.order-grid{grid-template-columns:1fr}}
+
+  .feedback{display:none;margin-top:16px;border-radius:14px;padding:14px 18px}
+  .feedback.show{display:block}
+  .feedback.ok{background:var(--good-soft);border:1px solid var(--good)}
+  .feedback.no{background:var(--bad-soft);border:1px solid var(--bad)}
+  .feedback.part{background:var(--accent-soft);border:1px solid var(--accent)}
+  .q.state-ok{border-color:var(--good)}
+  .q.state-no{border-color:var(--bad)}
+  .text-input.ok-input,select.ok-input{border-color:var(--good);background:var(--good-soft)}
+  .text-input.bad-input,select.bad-input{border-color:var(--bad);background:var(--bad-soft)}
+  .btn-check{background:var(--brand-soft);color:var(--brand-dark);border:1.5px solid var(--brand);
+    border-radius:12px;padding:8px 24px;font-weight:700;min-height:3rem}
+  .btn-check:hover:not(:disabled){background:var(--brand);color:#fff}
+  .btn-check:disabled{opacity:.55;cursor:default}
+  .feedback .correct-answer{font-weight:700;font-size:1.08rem}
+  .feedback .first-note{color:var(--muted);font-size:.9rem}
+  .feedback .verdict{font-weight:700}
+  .feedback.ok .verdict{color:var(--good)}
+  .feedback.no .verdict{color:var(--bad)}
+  .feedback.part .verdict{color:var(--accent)}
+  .feedback p{margin:4px 0 0}
+
+  .submit-zone{text-align:center;margin:34px 0 10px}
+  .btn-primary{background:var(--brand);color:#fff;border:none;border-radius:14px;
+    padding:14px 44px;font-size:1.15rem;font-weight:700;min-height:3.6rem;box-shadow:var(--shadow)}
+  .btn-primary:hover{background:var(--brand-dark)}
+  @media (prefers-color-scheme: dark){.btn-primary{color:#08282a}}
+  .btn-ghost{background:transparent;color:var(--brand-dark);border:1.5px solid var(--brand);
+    border-radius:14px;padding:12px 34px;font-size:1.05rem;font-weight:700;min-height:3.4rem}
+
+  #result{display:none;text-align:center}
+  #result.show{display:block}
+  #result .score-big{font-size:2.6rem;font-weight:700;color:var(--brand-dark);line-height:1.3}
+  #result .score-sub{color:var(--muted);font-size:1.05rem}
+  .breakdown{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0}
+  .breakdown div{background:var(--brand-soft);border-radius:14px;padding:10px 22px;font-weight:600}
+  .breakdown b{color:var(--brand-dark);font-size:1.15rem}
+
+  .modal-back{position:fixed;inset:0;background:rgba(10,22,30,.55);z-index:50;
+    display:none;align-items:center;justify-content:center;padding:18px}
+  .modal-back.show{display:flex}
+  .modal{background:var(--card);border-radius:18px;padding:26px;max-width:440px;width:100%;box-shadow:var(--shadow)}
+  .modal h3{margin:0 0 8px;font-size:1.2rem}
+  .modal p{color:var(--muted);margin:0 0 20px}
+  .modal .row{display:flex;gap:10px;flex-wrap:wrap}
+  .modal .row button{flex:1;padding:12px 10px;min-height:3.4rem;font-size:1.02rem}
+  footer{color:var(--muted);text-align:center;font-size:.92rem;margin-top:36px}
+  @media print{.progress-bar,.submit-zone,.modal-back{display:none}}
+</style>
+</head>
+<body><a href="index.html" style="position:fixed;top:12px;inset-inline-start:12px;z-index:99999;background:#1d4ed8;color:#fff;padding:10px 18px;border-radius:999px;font-family:inherit;font-size:16px;font-weight:700;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)">🏠 الرئيسية</a>
+
+<div class="progress-bar" aria-label="تقدم الإجابة">
+  <div class="progress-inner">
+    <span class="progress-label" id="progressLabel">أجبت عن ٠ من ٣٠</span>
+    <div class="track"><div class="fill" id="progressFill"></div></div>
+    <span class="score-chip" id="liveScore">الدرجة حتى الآن: ٠ من ٣٠</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="exam-head">
+    <h1>الاختبار المركزي — رياضيات الصف الرابع الابتدائي</h1>
+    <p>إدارة تعليم حفر الباطن · العام الدراسي ١٤٤٧هـ · استعن بالله وتوكّل عليه وأجب عن الأسئلة التالية</p>
+    <p>يُصحَّح كل سؤال فور إجابتك: الأخضر صحيح، والأحمر خطأ ويظهر معه الجواب الصحيح. درجتك تُحسب من أول محاولة في كل فقرة.</p>
+    <div class="head-meta">
+      <span>السؤال الأول: ١٠ درجات</span>
+      <span>السؤال الثاني: ٢٠ درجة</span>
+      <span>المجموع: ٣٠ درجة</span>
+    </div>
+  </header>
+
+  <div class="teacher-note">
+    <b>تنبيه للمعلم:</b> الملف المصدر تضمّن السؤالين الأول والثاني فقط (٣٠ درجة)؛
+    صفحتا السؤالين الثالث والرابع (١٠ درجات) غير موجودتين في الملف،
+    لذلك تُحسب الدرجة هنا من ٣٠ مع إظهار معادلها من ٤٠ في النتيجة.
+  </div>
+
+  <section class="card" aria-label="بيانات الطالب">
+    <div class="student-grid">
+      <div>
+        <label class="field" for="studentName">اسم الطالب/ة رباعيًا</label>
+        <input class="text-input" id="studentName" type="text" autocomplete="name" placeholder="اكتب الاسم هنا">
+      </div>
+      <div>
+        <label class="field" for="seatNo">رقم الجلوس</label>
+        <input class="text-input" id="seatNo" type="text" inputmode="numeric" placeholder="اختياري">
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="result" aria-live="polite"></section>
+
+  <main id="exam"></main>
+
+  <div class="submit-zone" id="submitZone">
+    <button class="btn-primary" id="submitBtn" type="button">تسليم الاختبار وتصحيحه</button>
+  </div>
+
+  <footer>اختبار إلكتروني — رياضيات رابع ابتدائي · حفر الباطن ١٤٤٧هـ</footer>
+</div>
+
+<div class="modal-back" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal">
+    <h3 id="confirmTitle">توجد أسئلة دون إجابة</h3>
+    <p id="confirmText"></p>
+    <div class="row">
+      <button class="btn-ghost" id="backBtn" type="button">أكمل الإجابة</button>
+      <button class="btn-primary" id="confirmBtn" type="button">تسليم على أي حال</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+var AR = "٠١٢٣٤٥٦٧٨٩";
+function toAr(n){
+  var s = String(n).replace(".", "٫");
+  return s.replace(/[0-9]/g, function(d){ return AR[+d]; });
+}
+function normNum(v){
+  if(v == null) return "";
+  var s = String(v).replace(/[٠-٩]/g, function(d){ return String(AR.indexOf(d)); });
+  s = s.replace(/[^0-9]/g, "");
+  s = s.replace(/^0+(?=\d)/, "");
+  return s;
+}
+function fmtScore(x){
+  var r = Math.round(x * 100) / 100;
+  var s = (r % 1 === 0) ? String(r) : String(r).replace(/0$/, "");
+  return toAr(s);
+}
+
+/* ---------- charts (redrawn from source) ---------- */
+function barChart(){
+  var days = ["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء"];
+  var vals = [40,15,23,18,38];
+  var base = 190, scale = 3.75, bw = 42, gap = 22, x0 = 62;
+  var s = '<div class="chart-box"><div class="chart-title">الزمن المستغرق في حل واجب الرياضيات</div>';
+  s += '<svg viewBox="0 0 420 245" width="420" role="img" aria-label="تمثيل بالأعمدة للزمن المستغرق في حل واجب الرياضيات خلال أيام الأسبوع">';
+  [0,10,20,30,40].forEach(function(v){
+    var y = base - v*scale;
+    s += '<line x1="52" y1="'+y+'" x2="405" y2="'+y+'" stroke="var(--line)" stroke-width="1"/>';
+    s += '<text x="44" y="'+(y+5)+'" text-anchor="end" font-size="14" fill="var(--muted)">'+toAr(v)+'</text>';
+  });
+  s += '<line x1="52" y1="34" x2="52" y2="'+base+'" stroke="var(--muted)" stroke-width="1.5"/>';
+  s += '<line x1="52" y1="'+base+'" x2="408" y2="'+base+'" stroke="var(--muted)" stroke-width="1.5"/>';
+  vals.forEach(function(v,i){
+    var x = x0 + i*(bw+gap), h = v*scale, y = base - h;
+    s += '<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+h+'" fill="var(--brand)" opacity="'+(i===0?'1':'0.55')+'" rx="3"/>';
+    s += '<text x="'+(x+bw/2)+'" y="'+(base+24)+'" text-anchor="middle" font-size="15" fill="var(--ink)">'+days[i]+'</text>';
+  });
+  s += '<text x="18" y="112" text-anchor="middle" font-size="14" fill="var(--muted)" transform="rotate(-90 18 112)">الزمن (بالدقائق)</text>';
+  s += '<text x="230" y="240" text-anchor="middle" font-size="14" fill="var(--muted)">أيام الأسبوع</text>';
+  s += '</svg></div>';
+  return s;
+}
+function pieChart(){
+  var s = '<div class="chart-box"><svg viewBox="0 0 220 250" width="250" role="img" aria-label="تمثيل بالقطاعات الدائرية للرحلات الميدانية المفضلة: جدة النصف، الرياض الربع، الخبر وحائل جزءان صغيران">';
+  /* جدة: right half */
+  s += '<path d="M110,110 L110,20 A90,90 0 0 1 110,200 Z" fill="var(--brand)" opacity="0.85"/>';
+  /* الرياض: bottom-left quarter */
+  s += '<path d="M110,110 L110,200 A90,90 0 0 1 20,110 Z" fill="var(--brand)" opacity="0.45"/>';
+  /* الخبر: left eighth */
+  s += '<path d="M110,110 L20,110 A90,90 0 0 1 46,46 Z" fill="var(--accent)" opacity="0.75"/>';
+  /* حائل: top eighth */
+  s += '<path d="M110,110 L46,46 A90,90 0 0 1 110,20 Z" fill="var(--accent)" opacity="0.45"/>';
+  s += '<circle cx="110" cy="110" r="90" fill="none" stroke="var(--card)" stroke-width="2"/>';
+  s += '<text x="155" y="116" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">جدة</text>';
+  s += '<text x="72" y="160" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ink)">الرياض</text>';
+  s += '<text x="52" y="98" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">الخبر</text>';
+  s += '<text x="86" y="58" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">حائل</text>';
+  s += '<text x="110" y="228" text-anchor="middle" font-size="14" fill="var(--muted)">الرحلات الميدانية المفضلة لدى طلاب الصف الرابع</text>';
+  s += '</svg></div>';
+  return s;
+}
+function spinner(){
+  var cx=110, cy=110, r=90;
+  var pts=[[110,20],[195.6,82.2],[162.9,182.8],[57.1,182.8],[24.4,82.2]];
+  var letters=["ي","س","ع","و","د"];
+  var labelPos=[[142,70],[164,130],[110,168],[56,130],[78,70]];
+  var fills=["0.85","0.35","0.65","0.15","0.5"];
+  var s='<div class="chart-box"><svg viewBox="0 0 220 220" width="240" role="img" aria-label="قرص دوّار مقسم إلى خمسة قطاعات متساوية عليها الحروف: ي، س، ع، و، د">';
+  for(var i=0;i<5;i++){
+    var a=pts[i], b=pts[(i+1)%5];
+    s+='<path d="M'+cx+','+cy+' L'+a[0]+','+a[1]+' A'+r+','+r+' 0 0 1 '+b[0]+','+b[1]+' Z" fill="var(--brand)" opacity="'+fills[i]+'" stroke="var(--card)" stroke-width="2"/>';
+    s+='<text x="'+labelPos[i][0]+'" y="'+labelPos[i][1]+'" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">'+letters[i]+'</text>';
+  }
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="90" fill="none" stroke="var(--muted)" stroke-width="2"/>';
+  s+='<line x1="'+cx+'" y1="'+cy+'" x2="58" y2="62" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>';
+  s+='<path d="M58,62 l16,2 l-8,14 z" fill="var(--accent)"/>';
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="7" fill="var(--accent)"/>';
+  s+='</svg></div>';
+  return s;
+}
+
+/* ---------- question data (transcribed & re-solved) ---------- */
+var fillQ = [
+  {prompt:'يُكتب العدد <b>خمسة وعشرون ألفًا ومئة وثلاثة</b> بالصيغة القياسية:',
+   answer:"25103", explain:"خمسة وعشرون ألفًا = ٢٥٠٠٠، ومئة وثلاثة = ١٠٣، فيكون العدد ٢٥١٠٣."},
+  {prompt:'القيمة المنزلية للرقم الذي تحته خط في العدد <span class="eq">٢<u>٦</u>٠٥٧٩٢٨</span> هي:',
+   answer:"6000000", explain:"الرقم ٦ في منزلة الملايين، فقيمته المنزلية ٦٠٠٠٠٠٠."},
+  {prompt:'العدد المفقود في <span class="eq">(□ + ٨) + ٧ = ٩ + (٨ + ٧)</span> هو:',
+   answer:"9", explain:"الطرف الأيمن = ٩ + ١٥ = ٢٤، و٨ + ٧ = ١٥، فيكون □ = ٩."},
+  {prompt:'يبيع مطعم ٣٠٠ فطيرة كل يوم. فإن عدد ما يبيعه في ٦ أيام هو:',
+   answer:"1800", unit:"فطيرة", explain:"٣٠٠ × ٦ = ١٨٠٠ فطيرة."},
+  {prompt:'إذا كانت تكلفة شحن الكتاب الواحد ٤ ريالات، فإن عدد الكتب التي يمكن شحنها بـ٣٢ ريالًا هو:',
+   answer:"8", unit:"كتب", explain:"٣٢ ÷ ٤ = ٨ كتب."},
+  {prompt:'زرعت فاطمة ٥ زهرات في الصف الأمامي من حديقتها، وزرعت ١٠ زهرات في الصف الثاني، و١٥ زهرة في الصف الثالث، وهكذا. فإن عدد الأزهار في الصف الخامس هو:',
+   answer:"25", unit:"زهرة", explain:"النمط يزيد ٥ كل مرة: ٥، ١٠، ١٥، ٢٠، ٢٥ زهرة في الصف الخامس."},
+  {prompt:'ناتج طرح العددين <span class="eq">٢٠٠٦ − ٥٣٦</span> يساوي:',
+   answer:"1470", explain:"٢٠٠٦ − ٥٣٦ = ١٤٧٠."},
+  {prompt:'يتكوّن دفتر ملصقات من ٥ أوراق، في كل ورقة ١٨ ملصقًا. فإن عدد الملصقات في الدفتر هو:',
+   answer:"90", unit:"ملصقًا", explain:"٥ × ١٨ = ٩٠ ملصقًا."}
+];
+
+var orderData = {
+  rows:[["المدينة المنورة","٢٩٨٣٧٩٣"],["القصيم","٥٣٧٠٨٥٥"],["الرياض","٥٢٨٠٩٢٢"],["مكة المكرمة","١٩٤٢٢٧٤"]],
+  correct:["مكة المكرمة","المدينة المنورة","الرياض","القصيم"],
+  labels:["الأصغر","الثاني","الثالث","الأكبر"],
+  explain:"مكة المكرمة ١٩٤٢٢٧٤، ثم المدينة المنورة ٢٩٨٣٧٩٣، ثم الرياض ٥٢٨٠٩٢٢، ثم القصيم ٥٣٧٠٨٥٥."
+};
+
+var mcq = [
+  {prompt:'الرقم المناسب لتصبح الجملة التالية صحيحة: <span class="eq">١□٨٩٠٣٥ &lt; ١٣٤٢٦٤٦</span>',
+   options:["٢","٣","٤","٥"], correct:0,
+   explain:"إذا كان الرقم ٢ صار العدد ١٢٨٩٠٣٥ وهو أصغر من ١٣٤٢٦٤٦، أما ٣ أو أكبر فيجعله أكبر منه."},
+  {prompt:'العدد ٥٦٨٣٢٠٥٦ مقرّبًا إلى أقرب مليون هو:',
+   options:["٥٦٨٣٢٠٠٠","٥٦٨٣٠٠٠٠","٥٦٨٠٠٠٠٠","٥٧٠٠٠٠٠٠"], correct:3,
+   explain:"الرقم في منزلة مئات الألوف هو ٨، فنقرّب إلى الأعلى: ٥٧٠٠٠٠٠٠."},
+  {prompt:'من قواسم العدد ١٨:',
+   options:["٢، ٣، ٤","٣، ٤، ٦","٣، ٥، ٩","٣، ٦، ٩"], correct:3,
+   explain:"١٨ ÷ ٣ = ٦، و١٨ ÷ ٦ = ٣، و١٨ ÷ ٩ = ٢، فالأعداد ٣ و٦ و٩ كلها من قواسم ١٨."},
+  {prompt:'وزن شاحنة وهي محمّلة ١٠٢٤٣ كجم. يُكتب العدد بالصيغة التحليلية:',
+   options:["١٠٠٠٠ + ٢٠٠ + ٤٠ + ٣","٢٠٠ + ٤٠ + ٣","١٠٠٠٠ + ٢٠٠ + ٤٠","١٠٠٠٠ + ٤٠ + ٣"], correct:0,
+   explain:"١٠٢٤٣ = ١٠٠٠٠ + ٢٠٠ + ٤٠ + ٣."},
+  {prompt:'شاركت ٥٠ طالبة من الصفين الرابع والخامس في رحلة. إذا كان عدد طالبات الصف الرابع ٣٨ طالبة، فإن عدد طالبات الصف الخامس تقريبًا هو:',
+   options:["٥٠","٣٠","١٠","٥"], correct:2,
+   explain:"٥٠ − ٣٨ = ١٢، وهو قريب من ١٠."},
+  {prompt:'ناتج ضرب العددين <span class="eq">٣٠٣ × ٢</span> يساوي:',
+   options:["٣٠٠","٣٠٣","٦٠٠","٦٠٦"], correct:3,
+   explain:"٣٠٣ × ٢ = ٦٠٦."},
+  {prompt:'مع خالد ٩٥ ريالًا. إذا اشترى هدية لأمه بـ٢٥ ريالًا، فكم ريالًا تبقّى معه؟',
+   options:["٥٠","٧٠","١٠٠","١٢٠"], correct:1,
+   explain:"٩٥ − ٢٥ = ٧٠ ريالًا."},
+  {prompt:'تقدير ناتج ضرب <span class="eq">٦٣٢ × ٧</span> يساوي:',
+   options:["٤٢٠٠","٤٤٨٠","٤٥٥٠","٤٩٠٠"], correct:0,
+   explain:"نقرّب ٦٣٢ إلى ٦٠٠، فيكون التقدير ٦٠٠ × ٧ = ٤٢٠٠."},
+  {prompt:'صندوق يحتوي على عشر بطاقات مرقّمة من ١ إلى ١٠. سُحبت بطاقة من الصندوق دون النظر إليها. احتمال سحب بطاقة عليها عدد أكبر من ١٠ هو:',
+   options:["مؤكد","مستحيل","أكثر احتمالًا","أقل احتمالًا"], correct:1,
+   explain:"لا توجد بطاقة عليها عدد أكبر من ١٠، فالاحتمال مستحيل."},
+  {prompt:'مستعملًا التمثيل بالقطاعات الدائرية المجاور، ما الرحلة الميدانية المفضّلة عند أكثر طلاب الصف الرابع؟',
+   extra:pieChart(),
+   options:["الخبر","الرياض","جدة","حائل"], correct:2,
+   explain:"قطاع جدة هو الأكبر في التمثيل (نصف الدائرة تقريبًا)، فهي الرحلة المفضّلة عند أكثر الطلاب."},
+  {prompt:'أي العمليات التالية تجعل الجملة العددية <span class="eq">٧٩ □ ٢٦ = ١٠٥</span> صحيحة؟',
+   options:["×","÷","+","−"], correct:2,
+   explain:"٧٩ + ٢٦ = ١٠٥، فالعملية هي الجمع (+)."},
+  {prompt:'في غرفة الصف ٢٤ طاولة؛ إذا كان على كل طاولة كتابان، فإن عدد الكتب على الطاولات جميعها هو:',
+   options:["٢٦","٤٨","٧٢","٩٦"], correct:1,
+   explain:"٢٤ × ٢ = ٤٨ كتابًا."},
+  {prompt:'يشتري عبد الله الماء في قوارير صغيرة. باستعمال الجدول المجاور، أوجد عدد القوارير في الصندوق الواحد.',
+   extra:'<table class="data"><caption>عدد قوارير الماء</caption><tr><th>عدد الصناديق</th><th>عدد القوارير</th></tr>'
+        +'<tr><td>٢</td><td>٢٠</td></tr><tr><td>٤</td><td>٤٠</td></tr>'
+        +'<tr><td>٦</td><td>٦٠</td></tr><tr><td>٨</td><td>٨٠</td></tr></table>',
+   options:["٢٥","٢٠","١٥","١٠"], correct:3,
+   explain:"٢٠ ÷ ٢ = ١٠ قوارير في الصندوق الواحد."},
+  {prompt:'أي مما يلي يمثّل المضاعفات الأولى للعدد ٧؟',
+   options:["١، ٧، ١٤","٧، ١٤، ٢١","١٤، ٢١، ٢٨","٧، ٢١، ٣٥"], correct:1,
+   explain:"مضاعفات ٧ الأولى: ٧ × ١ = ٧، ٧ × ٢ = ١٤، ٧ × ٣ = ٢١."},
+  {prompt:'مستعملًا التمثيل بالأعمدة المجاور، في أي يوم قضى خالد أطول وقت في حل واجب الرياضيات؟',
+   extra:barChart(),
+   options:["الثلاثاء","الأربعاء","السبت","الاثنين"], correct:2,
+   explain:"عمود يوم السبت هو الأطول، إذ بلغ الزمن فيه ٤٠ دقيقة."},
+  {prompt:'يبلغ معدّل ما يسجّله محمد في مباراة كرة السلة ١٨ نقطة. كم نقطة تقريبًا يسجّل في ١٢ مباراة؟',
+   options:["١٠٠","١٤٠","١٧٠","٢٠٠"], correct:3,
+   explain:"نقرّب ١٨ إلى ٢٠ و١٢ إلى ١٠، فيكون التقدير ٢٠ × ١٠ = ٢٠٠ نقطة تقريبًا."},
+  {prompt:'ناتج ضرب <span class="eq">٣٦ × ١٠</span> يساوي:',
+   options:["٣٠٠","٣٤٠","٣٦٠","٤٠٠"], correct:2,
+   explain:"٣٦ × ١٠ = ٣٦٠."},
+  {prompt:'احتمال وقوف المؤشر عند حرف (س) هو:',
+   extra:spinner(),
+   options:["١ من ٥","٢ من ٥","٣ من ٥","٤ من ٥"], correct:0,
+   explain:"القرص مقسّم إلى ٥ قطاعات متساوية، وحرف (س) في قطاع واحد منها، فالاحتمال ١ من ٥."},
+  {prompt:'يوجد ٣ أشخاص في احتفال، كل واحد منهم يريد أن يصافح الشخصين الآخرين. ما عدد المصافحات التي ستتم في هذا الاحتفال؟',
+   options:["٣","٥","٧","٩"], correct:0,
+   explain:"المصافحات هي: الأول مع الثاني، والأول مع الثالث، والثاني مع الثالث؛ أي ٣ مصافحات."},
+  {prompt:'يسكن عبد العزيز على مسافة كيلومترين شرق مدرسته، وعمر يسكن على مسافة كيلومترين غرب المدرسة. المسافة بين مسكن عمر ومسكن عبد العزيز بالكيلومتر هي:',
+   options:["٢","٣","٤","٥"], correct:2,
+   explain:"المسافة = ٢ + ٢ = ٤ كيلومترات."}
+];
+
+var LETTERS = ["أ","ب","ج","د"];
+var TOTAL_ITEMS = fillQ.length + 1 + 1 + mcq.length; /* 30 */
+var submitted = false;
+/* instant feedback: score of each item is locked at its first attempt */
+var firstAttempt = {};  /* key -> score earned on first attempt */
+var lastChecked = {};   /* key -> last value checked (avoids blur+click double-check) */
+function recordFirst(key, score){
+  if(!(key in firstAttempt)){ firstAttempt[key] = score; return true; }
+  return false;
+}
+function liveTotal(){
+  var t = 0;
+  for(var k in firstAttempt) t += firstAttempt[k];
+  return t;
+}
+function updateLive(){
+  document.getElementById("liveScore").textContent =
+    "الدرجة حتى الآن: " + fmtScore(liveTotal()) + " من ٣٠";
+}
+
+/* ---------- render ---------- */
+var exam = document.getElementById("exam");
+var html = "";
+
+html += '<h2 class="section-title">السؤال الأول</h2>';
+html += '<p class="section-sub">أ- أكمل الفراغات التالية بما يناسب (درجة واحدة فقط لكل فقرة — ٨ درجات)</p>';
+fillQ.forEach(function(q,i){
+  html += '<section class="card q" id="fill-'+i+'">'
+    + '<div class="q-head"><span class="q-num">'+toAr(i+1)+'</span>'
+    + '<div class="q-prompt">'+q.prompt+'</div><span class="q-mark">درجة</span></div>'
+    + '<div class="answer-row"><input class="text-input fill-input" data-i="'+i+'" type="text" inputmode="numeric" '
+    + 'aria-label="إجابة الفقرة '+toAr(i+1)+'" placeholder="اكتب الإجابة">'
+    + (q.unit ? '<span class="unit">'+q.unit+'</span>' : '')
+    + '<button type="button" class="btn-check fill-check" data-i="'+i+'">تحقق</button>'
+    + '</div><div class="feedback" id="fill-fb-'+i+'"></div></section>';
+});
+
+/* ordering */
+var orderTable = '<table class="data"><caption>تقديرات أعداد النخيل عام ١٤٣٠هـ</caption>'
+  + '<tr><th>المنطقة</th><th>عدد النخيل</th></tr>'
+  + orderData.rows.map(function(r){ return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'; }).join("")
+  + '</table>';
+var orderSelects = orderData.labels.map(function(lab,i){
+  var opts = '<option value="">— اختر المنطقة —</option>' + orderData.rows.map(function(r){
+    return '<option value="'+r[0]+'">'+r[0]+'</option>';
+  }).join("");
+  return '<div><label class="field" for="order-'+i+'">'+lab+'</label>'
+       + '<select id="order-'+i+'" class="order-select" data-i="'+i+'">'+opts+'</select></div>';
+}).join("");
+html += '<p class="section-sub" style="margin-top:26px">ب- ترتيب المناطق (درجة واحدة)</p>'
+  + '<section class="card q" id="order-q">'
+  + '<div class="q-head"><span class="q-num">ب</span>'
+  + '<div class="q-prompt">يوضّح الجدول أدناه تقديرات أعداد النخيل في بعض مناطق المملكة في أحد الأعوام. '
+  + 'رتّب المناطق من الأصغر إلى الأكبر.</div><span class="q-mark">درجة</span></div>'
+  + orderTable
+  + '<div class="order-grid">'+orderSelects+'</div>'
+  + '<div class="feedback" id="order-fb"></div></section>';
+
+/* word problem */
+html += '<p class="section-sub" style="margin-top:26px">ج- مسألة (درجة واحدة)</p>'
+  + '<section class="card q" id="word-q">'
+  + '<div class="q-head"><span class="q-num">ج</span>'
+  + '<div class="q-prompt">يجمع فريق في المدرسة الزجاجات الفارغة لإعادة التدوير، فإذا جمع الفريق ١٧٢ زجاجة '
+  + 'في الشهر الأول و٢٣٦ زجاجة في الشهر الثاني، فكم زجاجة جمع الفريق في الشهرين معًا؟</div>'
+  + '<span class="q-mark">درجة</span></div>'
+  + '<label class="field" for="wordWork">اكتب خطوات الحل هنا</label>'
+  + '<textarea id="wordWork" placeholder="مثال: أجمع عدد زجاجات الشهرين..."></textarea>'
+  + '<div class="answer-row" style="margin-top:12px">'
+  + '<button type="button" class="btn-check" id="modelBtn">عرض الإجابة النموذجية</button></div>'
+  + '<div class="feedback part" id="modelCard"><span class="verdict">الإجابة النموذجية</span>'
+  + '<p>نموذج الحل: نجمع زجاجات الشهرين: ١٧٢ + ٢٣٦ = ٤٠٨ زجاجات.</p></div>'
+  + '<div class="answer-row" style="margin-top:12px"><label class="field" for="wordAnswer" style="margin:0">النتيجة النهائية:</label>'
+  + '<input class="text-input" id="wordAnswer" type="text" inputmode="numeric" placeholder="اكتب العدد">'
+  + '<span class="unit">زجاجة</span>'
+  + '<button type="button" class="btn-check" id="wordCheck">تحقق</button></div>'
+  + '<div class="feedback" id="word-fb"></div></section>';
+
+/* MCQ */
+html += '<h2 class="section-title">السؤال الثاني</h2>';
+html += '<p class="section-sub">اختر الإجابة الصحيحة فيما يلي (درجة واحدة لكل فقرة — ٢٠ درجة)</p>';
+mcq.forEach(function(q,i){
+  var opts = q.options.map(function(op,j){
+    return '<label class="opt" id="opt-'+i+'-'+j+'">'
+      + '<input type="radio" name="mcq-'+i+'" value="'+j+'">'
+      + '<span class="letter">'+LETTERS[j]+'</span>'
+      + '<span class="opt-text">'+op+'</span></label>';
+  }).join("");
+  html += '<section class="card q" id="mcq-'+i+'">'
+    + '<div class="q-head"><span class="q-num">'+toAr(i+1)+'</span>'
+    + '<div class="q-prompt">'+q.prompt+'</div><span class="q-mark">درجة</span></div>'
+    + (q.extra || "")
+    + '<div class="options">'+opts+'</div>'
+    + '<div class="feedback" id="mcq-fb-'+i+'"></div></section>';
+});
+exam.innerHTML = html;
+
+/* ---------- progress ---------- */
+function attemptedCount(){
+  var n = 0;
+  fillQ.forEach(function(_,i){ if(("fill-"+i) in firstAttempt) n++; });
+  var ordAll = true;
+  orderData.correct.forEach(function(_,i){
+    if(!(("order-"+i) in firstAttempt)) ordAll = false;
+  });
+  if(ordAll) n++;
+  if("word" in firstAttempt) n++;
+  mcq.forEach(function(_,i){ if(("mcq-"+i) in firstAttempt) n++; });
+  return n;
+}
+function updateProgress(){
+  var n = attemptedCount();
+  document.getElementById("progressLabel").textContent =
+    "أجبت عن " + toAr(n) + " من " + toAr(TOTAL_ITEMS);
+  document.getElementById("progressFill").style.width = (n / TOTAL_ITEMS * 100) + "%";
+}
+updateProgress();
+updateLive();
+
+/* ---------- instant feedback (first attempt locks the score) ---------- */
+function setFeedback(id, cls, verdict, body){
+  var el = document.getElementById(id);
+  el.className = "feedback show " + cls;
+  el.innerHTML = '<span class="verdict">'+verdict+'</span>' + body;
+}
+function feedbackBody(ok, correctText, explain, isFirst){
+  var h = "";
+  if(!ok) h += '<p class="correct-answer">الجواب الصحيح: ' + correctText + '</p>';
+  if(explain) h += '<p>' + explain + '</p>';
+  if(!isFirst) h += '<p class="first-note">درجة هذه الفقرة محسوبة من أول محاولة.</p>';
+  return h;
+}
+function paintCard(id, ok){
+  var card = document.getElementById(id);
+  card.classList.toggle("state-ok", ok);
+  card.classList.toggle("state-no", !ok);
+}
+function paintInput(el, ok){
+  el.classList.toggle("ok-input", ok);
+  el.classList.toggle("bad-input", !ok);
+}
+
+function checkFill(i){
+  var q = fillQ[i];
+  var inp = document.querySelector('.fill-input[data-i="'+i+'"]');
+  var val = normNum(inp.value);
+  if(val === "" || lastChecked["fill-"+i] === val) return;
+  lastChecked["fill-"+i] = val;
+  var ok = (val === q.answer);
+  var isFirst = recordFirst("fill-"+i, ok ? 1 : 0);
+  paintInput(inp, ok);
+  paintCard("fill-"+i, ok);
+  setFeedback("fill-fb-"+i, ok ? "ok" : "no",
+    ok ? "إجابة صحيحة ✓" : "إجابة غير صحيحة ✗",
+    feedbackBody(ok, toAr(q.answer) + (q.unit ? " " + q.unit : ""), q.explain, isFirst));
+  updateLive(); updateProgress();
+}
+
+function checkMcq(i){
+  var q = mcq[i];
+  var sel = document.querySelector('input[name="mcq-'+i+'"]:checked');
+  if(!sel) return;
+  var idx = +sel.value;
+  if(lastChecked["mcq-"+i] === idx) return;
+  lastChecked["mcq-"+i] = idx;
+  var ok = (idx === q.correct);
+  var isFirst = recordFirst("mcq-"+i, ok ? 1 : 0);
+  for(var j = 0; j < q.options.length; j++){
+    document.getElementById("opt-"+i+"-"+j).classList.remove("correct","wrong");
+  }
+  document.getElementById("opt-"+i+"-"+q.correct).classList.add("correct");
+  if(!ok) document.getElementById("opt-"+i+"-"+idx).classList.add("wrong");
+  paintCard("mcq-"+i, ok);
+  setFeedback("mcq-fb-"+i, ok ? "ok" : "no",
+    ok ? "إجابة صحيحة ✓" : "إجابة غير صحيحة ✗",
+    feedbackBody(ok, "(" + LETTERS[q.correct] + ") " + q.options[q.correct], q.explain, isFirst));
+  updateLive(); updateProgress();
+}
+
+function orderFirstScore(){
+  var s = 0;
+  orderData.correct.forEach(function(_,i){
+    if(("order-"+i) in firstAttempt) s += firstAttempt["order-"+i];
+  });
+  return s;
+}
+function renderOrderFeedback(lastIsFirst){
+  var attempted = 0, wrongLines = [];
+  orderData.correct.forEach(function(c,i){
+    if(("order-"+i) in firstAttempt){
+      attempted++;
+      if(document.getElementById("order-"+i).value !== c){
+        wrongLines.push(orderData.labels[i] + " — الجواب الصحيح: " + c);
+      }
+    }
+  });
+  if(attempted === 0) return;
+  var complete = (attempted === orderData.correct.length);
+  var card = document.getElementById("order-q");
+  card.classList.toggle("state-ok", complete && wrongLines.length === 0);
+  card.classList.toggle("state-no", wrongLines.length > 0);
+  var body = "";
+  wrongLines.forEach(function(l){ body += '<p class="correct-answer">' + l + '</p>'; });
+  if(complete) body += '<p>' + orderData.explain + '</p>';
+  if(lastIsFirst === false) body += '<p class="first-note">درجة كل موضع محسوبة من أول محاولة.</p>';
+  setFeedback("order-fb",
+    wrongLines.length ? (complete && orderFirstScore() > 0 ? "part" : "no") : "ok",
+    wrongLines.length ? "توجد مواضع غير صحيحة ✗"
+      : (complete ? "ترتيب صحيح ✓" : "أحسنت، أكمل بقية المواضع ✓"),
+    body);
+}
+function checkOrder(i){
+  var sel = document.getElementById("order-"+i);
+  if(!sel.value || lastChecked["order-"+i] === sel.value) return;
+  lastChecked["order-"+i] = sel.value;
+  var ok = (sel.value === orderData.correct[i]);
+  var isFirst = recordFirst("order-"+i, ok ? 0.25 : 0);
+  paintInput(sel, ok);
+  renderOrderFeedback(isFirst);
+  updateLive(); updateProgress();
+}
+
+function checkWord(){
+  var inp = document.getElementById("wordAnswer");
+  var val = normNum(inp.value);
+  if(val === "" || lastChecked["word"] === val) return;
+  lastChecked["word"] = val;
+  var ok = (val === "408");
+  var isFirst = recordFirst("word", ok ? 1 : 0);
+  paintInput(inp, ok);
+  paintCard("word-q", ok);
+  setFeedback("word-fb", ok ? "ok" : "no",
+    ok ? "إجابة صحيحة ✓" : "إجابة غير صحيحة ✗",
+    feedbackBody(ok, "٤٠٨ زجاجات",
+      "نموذج الحل: نجمع زجاجات الشهرين: ١٧٢ + ٢٣٦ = ٤٠٨ زجاجات.", isFirst));
+  updateLive(); updateProgress();
+}
+
+/* wiring: choice = instant, writing = on blur / تحقق / Enter */
+document.querySelectorAll(".fill-input").forEach(function(inp){
+  inp.addEventListener("blur", function(){ checkFill(+inp.dataset.i); });
+  inp.addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); checkFill(+inp.dataset.i); inp.blur(); }
+  });
+});
+document.querySelectorAll(".fill-check").forEach(function(btn){
+  btn.addEventListener("click", function(){ checkFill(+btn.dataset.i); });
+});
+document.querySelectorAll(".order-select").forEach(function(sel){
+  sel.addEventListener("change", function(){ checkOrder(+sel.dataset.i); });
+});
+mcq.forEach(function(_,i){
+  document.querySelectorAll('input[name="mcq-'+i+'"]').forEach(function(r){
+    r.addEventListener("change", function(){ checkMcq(i); });
+  });
+});
+document.getElementById("wordAnswer").addEventListener("blur", checkWord);
+document.getElementById("wordAnswer").addEventListener("keydown", function(e){
+  if(e.key === "Enter"){ e.preventDefault(); checkWord(); this.blur(); }
+});
+document.getElementById("wordCheck").addEventListener("click", checkWord);
+document.getElementById("modelBtn").addEventListener("click", function(){
+  document.getElementById("modelCard").classList.toggle("show");
+});
+
+/* ---------- final grading: from first attempts; unattempted items get their answer card now ---------- */
+function grade(){
+  var score1 = 0, score2 = 0;
+
+  fillQ.forEach(function(q,i){
+    if(("fill-"+i) in firstAttempt){
+      score1 += firstAttempt["fill-"+i];
+    } else {
+      paintCard("fill-"+i, false);
+      setFeedback("fill-fb-"+i, "no", "لم تُجب عن هذه الفقرة ✗",
+        feedbackBody(false, toAr(q.answer) + (q.unit ? " " + q.unit : ""), q.explain, true));
+    }
+  });
+
+  var ordScore = orderFirstScore(), ordAttempted = 0;
+  orderData.correct.forEach(function(_,i){
+    if(("order-"+i) in firstAttempt) ordAttempted++;
+  });
+  score1 += ordScore;
+  if(ordAttempted < orderData.correct.length){
+    document.getElementById("order-q").classList.remove("state-ok");
+    document.getElementById("order-q").classList.add("state-no");
+    setFeedback("order-fb", ordScore > 0 ? "part" : "no",
+      "الترتيب الصحيح من الأصغر إلى الأكبر",
+      '<p class="correct-answer">الجواب الصحيح: ' + orderData.correct.join(" ← ") + '</p>'
+      + '<p>' + orderData.explain + '</p>');
+  }
+
+  if("word" in firstAttempt){
+    score1 += firstAttempt["word"];
+  } else {
+    paintCard("word-q", false);
+    setFeedback("word-fb", "no", "لم تُجب عن هذه المسألة ✗",
+      feedbackBody(false, "٤٠٨ زجاجات",
+        "نموذج الحل: نجمع زجاجات الشهرين: ١٧٢ + ٢٣٦ = ٤٠٨ زجاجات.", true));
+  }
+
+  mcq.forEach(function(q,i){
+    if(("mcq-"+i) in firstAttempt){
+      score2 += firstAttempt["mcq-"+i];
+    } else {
+      document.getElementById("opt-"+i+"-"+q.correct).classList.add("correct");
+      paintCard("mcq-"+i, false);
+      setFeedback("mcq-fb-"+i, "no", "لم تُجب عن هذه الفقرة ✗",
+        feedbackBody(false, "(" + LETTERS[q.correct] + ") " + q.options[q.correct], q.explain, true));
+    }
+  });
+
+  return {score1:score1, score2:score2, total:score1+score2};
+}
+
+function lockExam(lock){
+  exam.querySelectorAll("input, select, textarea, button").forEach(function(el){ el.disabled = lock; });
+  exam.querySelectorAll(".opt").forEach(function(el){ el.classList.toggle("disabled", lock); });
+}
+
+function submit(){
+  if(submitted) return;
+  var nameInp = document.getElementById("studentName");
+  if(!nameInp.value.trim()){
+    nameInp.classList.add("invalid");
+    nameInp.focus();
+    nameInp.scrollIntoView({behavior:"smooth", block:"center"});
+    return;
+  }
+  nameInp.classList.remove("invalid");
+  /* check anything filled/selected but not yet checked (e.g. still focused) */
+  fillQ.forEach(function(_,i){ checkFill(i); });
+  orderData.correct.forEach(function(_,i){ checkOrder(i); });
+  checkWord();
+  mcq.forEach(function(_,i){ checkMcq(i); });
+  var missing = TOTAL_ITEMS - attemptedCount();
+  if(missing > 0){
+    document.getElementById("confirmText").textContent =
+      "بقي " + toAr(missing) + (missing === 1 ? " سؤال" : " أسئلة") +
+      " دون إجابة، وستُحسب درجته صفرًا. هل تريد التسليم الآن؟";
+    document.getElementById("confirmModal").classList.add("show");
+    return;
+  }
+  doSubmit();
+}
+function doSubmit(){
+  document.getElementById("confirmModal").classList.remove("show");
+  submitted = true;
+  lockExam(true);
+  var r = grade();
+  var pct = Math.round(r.total / 30 * 100);
+  var equiv40 = Math.round(r.total / 30 * 40 * 10) / 10;
+  var msg = pct >= 90 ? "ممتاز! أحسنت يا بطل 🌟"
+          : pct >= 75 ? "جيد جدًا! واصل التقدّم"
+          : pct >= 60 ? "جيد، راجع الأخطاء لتتحسّن أكثر"
+          : "لا بأس، راجع الحلول النموذجية وحاول مرة أخرى";
+  var name = document.getElementById("studentName").value.trim();
+  var seat = document.getElementById("seatNo").value.trim();
+  var res = document.getElementById("result");
+  res.innerHTML =
+      '<div style="font-weight:700;font-size:1.15rem">'+msg+'</div>'
+    + '<div class="score-sub">الطالب/ة: '+name.replace(/</g,"&lt;")+(seat ? ' · رقم الجلوس: '+seat.replace(/</g,"&lt;") : '')+'</div>'
+    + '<div class="score-big">'+fmtScore(r.total)+' من ٣٠</div>'
+    + '<div class="score-sub">النسبة: '+toAr(pct)+'٪ · تعادل '+fmtScore(equiv40)+' من ٤٠</div>'
+    + '<div class="breakdown">'
+    +   '<div>السؤال الأول<br><b>'+fmtScore(r.score1)+' من ١٠</b></div>'
+    +   '<div>السؤال الثاني<br><b>'+fmtScore(r.score2)+' من ٢٠</b></div>'
+    + '</div>'
+    + '<p class="score-sub">راجع إجاباتك والحلول النموذجية أسفل كل سؤال.</p>'
+    + '<button class="btn-ghost" id="retryBtn" type="button">إعادة الاختبار</button>';
+  res.classList.add("show");
+  document.getElementById("submitZone").style.display = "none";
+  document.getElementById("retryBtn").addEventListener("click", retry);
+  res.scrollIntoView({behavior:"smooth", block:"start"});
+  updateProgress();
+}
+function retry(){
+  submitted = false;
+  firstAttempt = {};
+  lastChecked = {};
+  lockExam(false);
+  exam.querySelectorAll("input[type=radio]").forEach(function(r){ r.checked = false; });
+  exam.querySelectorAll(".fill-input, #wordAnswer, #wordWork").forEach(function(el){ el.value = ""; });
+  exam.querySelectorAll(".order-select").forEach(function(s){ s.value = ""; });
+  exam.querySelectorAll(".feedback").forEach(function(f){
+    if(f.id === "modelCard"){ f.classList.remove("show"); }
+    else { f.className = "feedback"; f.innerHTML = ""; }
+  });
+  exam.querySelectorAll(".opt").forEach(function(o){ o.classList.remove("correct","wrong"); });
+  exam.querySelectorAll(".q").forEach(function(c){ c.classList.remove("state-ok","state-no"); });
+  exam.querySelectorAll(".ok-input, .bad-input").forEach(function(el){
+    el.classList.remove("ok-input","bad-input");
+  });
+  updateLive();
+  var res = document.getElementById("result");
+  res.classList.remove("show"); res.innerHTML = "";
+  document.getElementById("submitZone").style.display = "";
+  updateProgress();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+document.getElementById("submitBtn").addEventListener("click", submit);
+document.getElementById("backBtn").addEventListener("click", function(){
+  document.getElementById("confirmModal").classList.remove("show");
+});
+document.getElementById("confirmBtn").addEventListener("click", doSubmit);
+document.getElementById("studentName").addEventListener("input", function(){
+  this.classList.remove("invalid");
+});
+</script>
+</body>
+</html>
