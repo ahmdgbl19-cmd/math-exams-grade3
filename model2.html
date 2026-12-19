@@ -66,14 +66,14 @@ const ar=s=>String(s).replace(/\d/g,d=>AR[d]);
 function _p(){return String.fromCharCode(77,116,104,51,120,64,109,115,45,50,48,50,54,45,71,51);}
 async function _x(b){const u=Uint8Array.from(atob(b),c=>c.charCodeAt(0));const s=u.slice(0,16),v=u.slice(16,28),c=u.slice(28);const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(_p()),'PBKDF2',false,['deriveKey']);const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:100000,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);const t=await crypto.subtle.decrypt({name:'AES-GCM',iv:v},k,c);return JSON.parse(new TextDecoder().decode(t));}
 let _d=null,_a=[],_n=0;
-const optsArr=(ans,wrong)=>{
+function _sgn(s){return typeof s==='string'?s.replace(/(^|[\s(،:])>(?=[\s)،:]|$)/g,'$1<span dir="ltr">&gt;</span>').replace(/(^|[\s(،:])<(?=[\s)،:]|$)/g,'$1<span dir="ltr">&lt;</span>').replace(/(^|[\s(،:])&gt;(?=[\s)،:]|$)/g,'$1<span dir="ltr">&gt;</span>').replace(/(^|[\s(،:])&lt;(?=[\s)،:]|$)/g,'$1<span dir="ltr">&lt;</span>'):s}function _sgnOpt(s){if(s==='>')return '\u200e>\u200e أكبر من';if(s==='<')return '\u200e<\u200e أصغر من';return typeof s==='string'?s.replace(/(^|[\s(،:])>(?=[\s)،:]|$)/g,'$1\u200e>\u200e').replace(/(^|[\s(،:])<(?=[\s)،:]|$)/g,'$1\u200e<\u200e'):s}const optsArr=(ans,wrong)=>{
   let all=[ans,...wrong.filter(w=>w!==ans)];
   let shift=(String(ans).length*3+1)%all.length;
   return all.map((_,i)=>all[(i+shift)%all.length]);
 };
-const opts=(ans,wrong)=>`<option value="">اختر</option>`+optsArr(ans,wrong).map(v=>`<option value="${v}">${v}</option>`).join('');
+const opts=(ans,wrong)=>`<option value="">اختر</option>`+optsArr(ans,wrong).map(v=>`<option value="${v}" dir="ltr">${_sgnOpt(v)}</option>`).join('');
 function item(n,text,ans,wrong=[],wide=false){
-  return `<div class="q${wide?' wide':''}" data-n="${++_n}"><span class="num">${ar(n)}</span>${text}<span class="choices"><select aria-label="اختر الإجابة">${opts(ans,wrong)}</select></span><div class="opts-list">${optsArr(ans,wrong).map((x,i)=>`<span class="opt"><b>${['أ','ب','ج','د','هـ','و','ز','ح','ط'][i]}</b>${x}</span>`).join('')}</div></div>`;
+  return `<div class="q${wide?' wide':''}" data-n="${++_n}"><span class="num">${ar(n)}</span>${_sgn(text)}<span class="choices"><select aria-label="اختر الإجابة">${opts(ans,wrong)}</select></span><div class="opts-list">${optsArr(ans,wrong).map((x,i)=>`<span class="opt"><b>${['أ','ب','ج','د','هـ','و','ز','ح','ط'][i]}</b>${_sgn(x)}</span>`).join('')}</div></div>`;
 }
 function build(){
   document.getElementById('mcq').innerHTML=_d.MCQ.map((x,i)=>item(i+1,x[0],x[1],x[2])).join('');_a.push(..._d.MCQ.map(x=>x[1]));
