@@ -40,6 +40,303 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   .prompt-opts span,button.prompt-keep{display:inline-block!important}
 }
 </style>
+<style id="pdf-print-css">/* ============================================================
+   print-layer.css — طبقة طباعة نسختَي الطالب/المعلم PDF
+   تُحقن مع print-layer.js في صفحات الاختبارات الإلكترونية RTL.
+   على الشاشة: زرا الطباعة فقط. عند الطباعة: منطقة الطباعة فقط.
+   ============================================================ */
+
+/* ---------- أزرار الطباعة (شاشة فقط) ---------- */
+.pdf-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  padding: 12px 10px 4px;
+  direction: rtl;
+  font-family: inherit;
+}
+.pdf-btns .pdf-btn {
+  appearance: none;
+  border: 2px solid #5b3a1a;
+  border-radius: 999px;
+  padding: 9px 22px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  background: #fff8ec;
+  color: #5b3a1a;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .15);
+}
+.pdf-btns .pdf-btn:hover { background: #ffefcf; }
+.pdf-btns .pdf-btn-teacher {
+  background: #14532d;
+  border-color: #14532d;
+  color: #fff;
+}
+.pdf-btns .pdf-btn-teacher:hover { background: #1b6b3a; }
+
+/* منطقة الطباعة مخفية على الشاشة دائمًا */
+#pdf-print-area { display: none; }
+
+/* ============================================================
+   الطباعة
+   ============================================================ */
+@page {
+  size: A4;
+  margin: 9mm 8mm 10mm;
+}
+
+@media print {
+  /* إخفاء كل شيء عدا منطقة الطباعة */
+  body > *:not(#pdf-print-area) { display: none !important; }
+  html, body {
+    background: #fff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  #pdf-print-area {
+    display: block !important;
+    direction: rtl;
+    text-align: right;
+    font-family: "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
+    font-size: 11.5pt;
+    line-height: 1.5;
+    color: #3d2b12; /* بني داكن — نص الأسئلة */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  #pdf-print-area * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* ---------- الترويسة ---------- */
+  #pdf-print-area .pdf-head-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    border-bottom: 2.5px solid #7f1d1d;
+    padding-bottom: 5px;
+  }
+  #pdf-print-area .pdf-head-org { font-size: 11pt; line-height: 1.45; }
+  #pdf-print-area .pdf-head-org b { color: #7f1d1d; font-size: 12pt; }
+  #pdf-print-area .pdf-head-meta {
+    border: 1.5px solid #5b3a1a;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 10.5pt;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  #pdf-print-area .pdf-head-meta b { color: #7f1d1d; }
+
+  #pdf-print-area .pdf-title-bar {
+    margin: 7px 0 6px;
+    padding: 5px 10px;
+    text-align: center;
+    font-size: 14pt;
+    font-weight: 800;
+    color: #fff;
+    background: #7f1d1d; /* أحمر داكن */
+    border-radius: 6px;
+  }
+  #pdf-print-area .pdf-title-bar .pdf-version {
+    font-size: 11pt;
+    font-weight: 700;
+  }
+
+  #pdf-print-area .pdf-student-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 11pt;
+    font-weight: 700;
+    color: #5b3a1a;
+    margin: 2px 0 6px;
+  }
+  #pdf-print-area .pdf-student-row .pdf-fill {
+    display: inline-block;
+    border-bottom: 1.5px dotted #5b3a1a;
+    min-width: 150px;
+    height: 1em;
+    vertical-align: bottom;
+  }
+  #pdf-print-area .pdf-student-row .pdf-fill-sm { min-width: 70px; }
+
+  #pdf-print-area table.pdf-grade-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10.5pt;
+    margin: 0 0 6px;
+  }
+  #pdf-print-area table.pdf-grade-table th,
+  #pdf-print-area table.pdf-grade-table td {
+    border: 1.2px solid #5b3a1a;
+    padding: 3px 6px;
+    text-align: center;
+  }
+  #pdf-print-area table.pdf-grade-table th {
+    background: #f3e7d3;
+    color: #7f1d1d;
+    font-weight: 800;
+  }
+  #pdf-print-area table.pdf-grade-table td { height: 22px; }
+
+  #pdf-print-area .pdf-instructions {
+    font-size: 10pt;
+    line-height: 1.5;
+    color: #3d2b12;
+    border: 1px dashed #5b3a1a;
+    border-radius: 6px;
+    padding: 4px 9px;
+    margin: 0 0 8px;
+  }
+  #pdf-print-area .pdf-instructions b { color: #7f1d1d; }
+
+  /* ---------- جسم الاختبار المنسوخ: تحييد تنسيقات الشاشة ---------- */
+  #pdf-print-area .pdf-body { font-size: 11.5pt; }
+  #pdf-print-area .pdf-body div,
+  #pdf-print-area .pdf-body section,
+  #pdf-print-area .pdf-body article,
+  #pdf-print-area .pdf-body li {
+    background: transparent !important;
+    border: none;
+    margin: 0;
+    padding: 0;
+    max-width: 100% !important;
+    width: auto !important;
+    float: none !important;
+    position: static !important;
+  }
+  #pdf-print-area .pdf-body p { margin: 2px 0; }
+  #pdf-print-area .pdf-body img,
+  #pdf-print-area .pdf-body svg {
+    max-width: 100% !important;
+    max-height: 58mm;
+    height: auto;
+  }
+  /* عناصر تفاعلية متبقية لا تُطبع أبدًا */
+  #pdf-print-area button,
+  #pdf-print-area select,
+  #pdf-print-area input,
+  #pdf-print-area textarea,
+  #pdf-print-area .pdf-hide { display: none !important; }
+
+  /* عناوين الأقسام والأسئلة: أحمر داكن */
+  #pdf-print-area .pdf-body h1,
+  #pdf-print-area .pdf-body h2,
+  #pdf-print-area .pdf-body h3,
+  #pdf-print-area .pdf-body .sec-head,
+  #pdf-print-area .pdf-body .sub-head,
+  #pdf-print-area .pdf-body .passage-title {
+    color: #7f1d1d !important;
+    font-size: 12.5pt;
+    font-weight: 800;
+    margin: 9px 0 4px;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  /* ---------- كل سؤال كامل في صفحة واحدة ---------- */
+  #pdf-print-area .pdf-q {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border-bottom: 1px solid #d8c9ae;
+    padding: 5px 2px 7px !important;
+    margin: 0 0 2px;
+  }
+  #pdf-print-area .pdf-q .pdf-q-text,
+  #pdf-print-area .pdf-q b,
+  #pdf-print-area .pdf-q strong { color: #5b3a1a; }
+
+  /* ---------- الخيارات: كبسولات مع ☐ ---------- */
+  #pdf-print-area .pdf-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 8px;
+    margin: 4px 0 2px;
+  }
+  #pdf-print-area .pdf-opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1.4px solid #8a6d3b;
+    border-radius: 999px;
+    padding: 2px 12px 3px;
+    font-size: 11pt;
+    line-height: 1.45;
+    color: #3d2b12;
+    background: #fff !important;
+    break-inside: avoid;
+  }
+  #pdf-print-area .pdf-opt::before {
+    content: "☐";
+    font-size: 12pt;
+    line-height: 1;
+    color: #5b3a1a;
+  }
+  /* الخيار الصحيح في نسخة المعلم فقط */
+  #pdf-print-area .pdf-opt.pdf-correct {
+    border: 2px solid #14532d;
+    background: #e7f4ea !important;
+    color: #14532d;
+    font-weight: 800;
+  }
+  #pdf-print-area .pdf-opt.pdf-correct::after {
+    content: "✓";
+    color: #14532d;
+    font-weight: 900;
+    font-size: 13pt;
+    line-height: 1;
+  }
+
+  /* ---------- الإجابة والشرح (نسخة المعلم) ---------- */
+  #pdf-print-area .pdf-answer {
+    margin: 4px 0 1px;
+    font-weight: 800;
+    color: #1e3a8a; /* أزرق داكن */
+    font-size: 11.5pt;
+  }
+  #pdf-print-area .pdf-explain {
+    margin: 1px 0 2px;
+    color: #14532d; /* أخضر داكن */
+    font-size: 10.5pt;
+    line-height: 1.5;
+  }
+  #pdf-print-area .pdf-no-answers {
+    margin: 6px 0;
+    color: #7f1d1d;
+    font-weight: 700;
+    font-size: 10.5pt;
+  }
+
+  /* ---------- أسطر الكتابة (نسخة الطالب فقط) ---------- */
+  #pdf-print-area .pdf-lines { margin: 4px 0 2px; }
+  #pdf-print-area .pdf-lines .pdf-line {
+    border-bottom: 1.2px dotted #8a6d3b;
+    height: 26px;
+  }
+
+  #pdf-print-area .pdf-footer {
+    margin-top: 10px;
+    text-align: center;
+    font-weight: 700;
+    color: #7f1d1d;
+    font-size: 11pt;
+  }
+}
+
+#pdf-print-area .q,#pdf-print-area section,#pdf-print-area .section{break-inside:auto!important;page-break-inside:auto!important}
+#pdf-print-area .pdf-q{break-inside:avoid;page-break-inside:avoid}
+</style>
 </head>
 <body>
 <!-- القالب الموحد — نماذج من أسئلة الاختبارات المركزية السابقة، مناطق المملكة، للتدريب والمراجعة فقط، ولا تُغني عن كتاب الطالب. الصف الخامس الابتدائي، الفصل الأول ١٤٤٧هـ، الإدارة العامة للتعليم بمنطقة حائل. اختبار نهائي (٣ صفحات، الدرجة الكلية ٤٠، الزمن ساعتان ونصف): السؤال الأول ٢٠ اختيارًا من متعدد، السؤال الثاني ٦ صواب/خطأ و٤ كسور مظلّلة بصورها المقصوصة، السؤال الثالث والرابع قُسّما إلى ٨ و٨ أسئلة قابلة للإجابة = ٤٦ سؤالًا قابلًا للإجابة دون حذف. خط الأسئلة ٢٠ بنط. أسئلة الإكمال والكتابة حُوّلت إلى قوائم اختيار من متعدد. جداول الدالة مبنية جداول HTML بجانب أسئلتها. التصحيح فوري: أخضر = صحيح، وردي/أحمر = خطأ مع إمكانية المحاولة مرة أخرى، وصوت تنبيه عند الخطأ. المحتوى محمي: بنك الأسئلة مشفّر AES-256-GCM، والنسخ والتحديد وزر الفأرة الأيمن واختصارات عرض المصدر معطّلة. -->
@@ -193,6 +490,546 @@ setInterval(function(){
   var open=(window.outerWidth-window.innerWidth>160)||(window.outerHeight-window.innerHeight>160);
   warn.style.display=open?'block':'none';
 },1200);
+})();
+</script>
+<script id="pdf-print-layer">/* ============================================================
+   print-layer.js — طبقة طباعة نسختَي الطالب/المعلم PDF
+   تُحقن مع print-layer.css في صفحات الاختبارات الإلكترونية RTL.
+
+   - تضيف زرَّي «نسخة الطالب PDF» و«نسخة المعلم PDF» أعلى الصفحة.
+   - عند الضغط: تبني منطقة طباعة من نسخة (clone) من محتوى الاختبار
+     الحالي مع ترويسة مولَّدة من document.title ونص الصفحة، ثم print().
+   - نسخة المعلم تستدعي window.__pdfAnswers() إن وُجدت؛ المتوقع أن
+     تعيد مصفوفة بالترتيب: [{ q, answer, explain }, ...]
+   - دفاعي بالكامل: أي غياب لعنصر أو خطأ لا يكسر الصفحة الأصلية.
+   ============================================================ */
+(function () {
+  "use strict";
+  try {
+    if (window.__pdfPrintLayer) return; // لا حقن مزدوج
+    window.__pdfPrintLayer = true;
+  } catch (e) { /* أكمل على أي حال */ }
+
+  var UNKNOWN = "غير موضح في الورقة";
+  var AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+
+  /* ---------------- أدوات نصية ---------------- */
+  function txt(el) {
+    try { return (el && el.textContent ? el.textContent : "").replace(/\s+/g, " ").trim(); }
+    catch (e) { return ""; }
+  }
+  function norm(s) {
+    // تطبيع للمطابقة النصية: بلا تشكيل/تطويل/ترقيم، وأرقام غربية
+    var raw = String(s == null ? "" : s).trim();
+    var out = raw
+      .replace(/[٠-٩]/g, function (d) { return String(AR_DIGITS.indexOf(d)); })
+      .replace(/[ً-ٰٟـ]/g, "")
+      .replace(/[إأآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+      .replace(/[.,،؛:!?؟«»"()[\]{}|/\\\-–—_✓✔✗✘☐☑]/g, " ")
+      .replace(/\s+/g, " ").trim().toLowerCase();
+    // خيار علامة ترقيم فقط («،» «؟» «.») يفرغ بالتطبيع: طابِقه كما هو
+    return out || raw.toLowerCase();
+  }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function qsa(root, sel) {
+    try { return Array.prototype.slice.call(root.querySelectorAll(sel)); }
+    catch (e) { return []; }
+  }
+  function removeAll(root, sel) {
+    qsa(root, sel).forEach(function (n) {
+      try { n.parentNode && n.parentNode.removeChild(n); } catch (e) {}
+    });
+  }
+
+  /* ---------------- استخراج بيانات الترويسة ---------------- */
+  function extractMeta() {
+    var meta = {
+      title: "", subject: UNKNOWN, grade: UNKNOWN, time: UNKNOWN,
+      score: UNKNOWN, date: "", admin: "", school: ""
+    };
+    try {
+      var h1 = document.querySelector("#exam h1, main h1, h1");
+      meta.title = txt(h1) || String(document.title || "").trim() || "اختبار";
+
+      // نص الترويسة أولًا (أدق)، ثم نص الصفحة كله احتياطًا
+      var headEl = document.querySelector("#exam header, #exam .head, header, .head");
+      var headText = txt(headEl);
+      var bodyText = "";
+      try { bodyText = (document.body.innerText || document.body.textContent || ""); } catch (e) {}
+      var hay = headText + "\n" + bodyText.slice(0, 4000);
+      var m;
+
+      // المادة
+      m = hay.match(/المادة\s*[:：]?\s*((?:(?!الزمن|الدرجة|التاريخ|الصف)[^\n|·،]){1,30}?)(?=\s*(?:الزمن|الدرجة|التاريخ|الصف)|\s*[|·\n]|$)/);
+      if (m && m[1].trim()) meta.subject = m[1].trim();
+      else if (/لغتي/.test(meta.title + headText)) meta.subject = "لغتي";
+      else if (/رياضيات/.test(meta.title + headText)) meta.subject = "الرياضيات";
+      else if (/علوم/.test(meta.title + headText)) meta.subject = "العلوم";
+      else if (/إنجليزي|انجليزي|English/i.test(meta.title + headText)) meta.subject = "اللغة الإنجليزية";
+
+      // الصف
+      m = (meta.title + " " + headText).match(/الصف\s+(الأول|الثاني|الثالث|الرابع|الخامس|السادس)(?:\s+(الابتدائي|المتوسط|الثانوي))?/);
+      if (m) meta.grade = "الصف " + m[1] + (m[2] ? " " + m[2] : "");
+      else {
+        m = (meta.title + " " + headText).match(/(أول|ثاني|ثالث|رابع|خامس|سادس)\s+(ابتدائي|متوسط|ثانوي)/);
+        if (m) meta.grade = m[1] + " " + m[2];
+      }
+
+      // الزمن
+      m = hay.match(/الزمن\s*[:：]?\s*((?:(?!الدرجة|التاريخ|المادة|الصف)[^\n|·،]){1,30}?)(?=\s*(?:الدرجة|التاريخ|المادة|الصف)|\s*[|·\n]|$)/);
+      if (m && m[1].trim()) meta.time = m[1].trim();
+      else {
+        m = hay.match(/(ساعتان(?:\s+ونصف)?|ساعة(?:\s+ونصف)?|ثلاث\s+ساعات|\d+\s*(?:دقيقة|دقائق|ساعة|ساعات))/);
+        if (m) meta.time = m[1].trim();
+      }
+
+      // الدرجة الكلية
+      m = hay.match(/الدرجة\s*(?:الكلية)?\s*[:：]?\s*([0-9٠-٩]+(?:[٫.][0-9٠-٩]+)?)/);
+      if (m) meta.score = m[1];
+      else {
+        m = hay.match(/من\s+([0-9٠-٩]+)\s*درجة/);
+        if (m) meta.score = m[1];
+      }
+
+      // التاريخ (اختياري)
+      m = hay.match(/التاريخ\s*[:：]?\s*([0-9٠-٩]{1,4}[-/][0-9٠-٩]{1,2}[-/][0-9٠-٩]{1,4}\s*هـ?)/);
+      if (m) meta.date = m[1].trim();
+
+      // الإدارة / المدرسة (إن توفرتا فقط)
+      m = hay.match(/((?:الإدارة العامة للتعليم|إدارة التعليم)(?:(?!\s(?:المادة|الصف|الزمن|الدرجة|التاريخ|أسئلة|الاختبارات)\s*[:：]?)[^\n،.؛|·]){0,45})/);
+      if (m) meta.admin = m[1].replace(/\s+(الاختبارات|أسئلة).*$/, "").trim();
+      m = hay.match(/(مدرسة\s+[^\n،.؛]{2,40}?)(?=\s+(?:المادة|الصف|الزمن|الدرجة)|\s*[|·\n،.]|$)/);
+      if (m) meta.school = m[1].trim();
+    } catch (e) { /* تبقى القيم الافتراضية */ }
+    return meta;
+  }
+
+  /* ---------------- تنظيف النسخة المنسوخة ---------------- */
+  var QUESTION_SEL = "section.q, .q, .question, .item, [data-q], .block";
+  var OPTION_SEL = ".choice, .chip, .option, .opt";
+
+  function writingLines(rows) {
+    var box = el("div", "pdf-lines");
+    var n = Math.max(1, Math.min(6, rows || 2));
+    for (var i = 0; i < n; i++) box.appendChild(el("div", "pdf-line"));
+    return box;
+  }
+
+  function toOptionSpan(text) {
+    var s = el("span", "pdf-opt");
+    // نص الخيار بلا علامات صح/خطأ موروثة من الشاشة
+    s.textContent = String(text || "").replace(/[✓✔✗✘☐☑]/g, "").replace(/\s+/g, " ").trim();
+    return s;
+  }
+
+  function cleanClone(root, mode) {
+    var isTeacher = mode === "teacher";
+
+    // ١) حذف ما لا يُطبع أبدًا: سكربتات، تغذية راجعة، نموذج، نتائج، أزرار إجراءات
+    removeAll(root, [
+      "script", "style", "iframe", "noscript", "link",
+      ".topbar", "#results", ".results", ".submit-zone", ".pdf-btns",
+      ".feedback", ".model-box", ".modelbtn", ".answer-card", ".fb-ok", ".anscard", ".model", ".explain", ".why",
+      ".grade-row", ".grade-chips", ".score-card", ".live-score",
+      ".checkbtn", ".clearbtn", ".done-toggle", ".warn", ".howto",
+      ".namebox", "[hidden]"
+    ].join(","));
+
+    // ترويسة الصفحة الأصلية تُستبدل بالترويسة المولَّدة
+    removeAll(root, "header.head, .head, header");
+    // رابط «الرئيسية» العائم وأي رابط تنقّل
+    qsa(root, "a[href]").forEach(function (a) {
+      try {
+        if (/index\.html|الرئيسية/.test(a.getAttribute("href") + " " + txt(a)))
+          a.parentNode && a.parentNode.removeChild(a);
+      } catch (e) {}
+    });
+
+    // ٢) القوائم المنسدلة ← خيارات كبسولات ظاهرة
+    qsa(root, "select").forEach(function (sel) {
+      try {
+        var box = el("div", "pdf-opts");
+        qsa(sel, "option").forEach(function (op) {
+          var t = txt(op);
+          if (!t || /^(اختر|اختار|—|-+)$/.test(t)) return; // عنصر نائب
+          box.appendChild(toOptionSpan(t));
+        });
+        sel.parentNode && sel.parentNode.replaceChild(box, sel);
+      } catch (e) {}
+    });
+
+    // ٣) أزرار الخيارات (.choice/.chip) ← كبسولات؛ وحاوياتها pdf-opts
+    qsa(root, ".choices, .chips, .options, .opts").forEach(function (c) {
+      try { c.classList.add("pdf-opts"); } catch (e) {}
+    });
+    qsa(root, OPTION_SEL).forEach(function (op) {
+      try {
+        var span = toOptionSpan(txt(op));
+        if (op.parentNode && !op.parentNode.classList.contains("pdf-opts")) {
+          var wrap = el("div", "pdf-opts");
+          op.parentNode.insertBefore(wrap, op);
+          wrap.appendChild(span);
+          op.parentNode.removeChild(op);
+        } else if (op.parentNode) {
+          op.parentNode.replaceChild(span, op);
+        }
+      } catch (e) {}
+    });
+    // تسميات راديو/مربع اختيار
+    qsa(root, "label").forEach(function (lab) {
+      try {
+        if (lab.querySelector('input[type="radio"], input[type="checkbox"]')) {
+          var span = toOptionSpan(txt(lab));
+          var wrap = el("div", "pdf-opts");
+          wrap.appendChild(span);
+          lab.parentNode && lab.parentNode.replaceChild(wrap, lab);
+        }
+      } catch (e) {}
+    });
+
+    // ٤) حقول الكتابة: أسطر في نسخة الطالب فقط، حذف في نسخة المعلم
+    qsa(root, "textarea").forEach(function (ta) {
+      try {
+        if (!ta.parentNode) return;
+        if (isTeacher) ta.parentNode.removeChild(ta);
+        else ta.parentNode.replaceChild(writingLines(parseInt(ta.getAttribute("rows"), 10) || 2), ta);
+      } catch (e) {}
+    });
+    qsa(root, "input").forEach(function (inp) {
+      try {
+        if (!inp.parentNode) return;
+        var type = (inp.getAttribute("type") || "text").toLowerCase();
+        if (!isTeacher && (type === "text" || type === "number" || type === "")) {
+          inp.parentNode.replaceChild(writingLines(1), inp);
+        } else {
+          inp.parentNode.removeChild(inp);
+        }
+      } catch (e) {}
+    });
+
+    // ٥) أي زر متبقٍّ يُحذف
+    removeAll(root, "button");
+
+    // ٦) تجريد: معرّفات مكررة، أحداث، حالات صح/خطأ/اختيار، أنماط لونية
+    qsa(root, "*").forEach(function (n) {
+      try {
+        n.removeAttribute("id");
+        ["onclick", "onchange", "oninput", "data-answer", "data-ans", "data-correct"]
+          .forEach(function (a) { n.removeAttribute(a); });
+        if (n.classList) {
+          Array.prototype.slice.call(n.classList).forEach(function (c) {
+            if (/correct|wrong|right|selected|^sel$|^ok$|err|chosen|picked/i.test(c))
+              n.classList.remove(c);
+          });
+        }
+        // إبقاء style فقط لصور/كسور قد تعتمد عليه
+        var keepStyle = /^(IMG|SVG)$/.test(n.tagName) ||
+          (n.className && /frac/i.test(String(n.className)));
+        if (!keepStyle) n.removeAttribute("style");
+      } catch (e) {}
+    });
+
+    // ٧) حذف علامات الصح/الخطأ من النصوص (تُعاد للمعلم من __pdfAnswers فقط)
+    try {
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      var node;
+      while ((node = walker.nextNode())) {
+        if (/[✓✔✗✘]/.test(node.nodeValue))
+          node.nodeValue = node.nodeValue.replace(/[✓✔✗✘]/g, "");
+      }
+    } catch (e) {}
+
+    // ٨) تعليم حاويات الأسئلة لمنع الانقسام وللترتيب.
+    //    الأفضلية لعناصر السؤال المفرد (.item)؛ أقسام section.q حاويات
+    //    تجميعية فيها أسئلة كثيرة فلا تصلح وحدةً لا تنقسم ولا ترتيبًا للإجابات.
+    var containers = [];
+    var pick = function (sel) {
+      var out = [];
+      qsa(root, sel).forEach(function (c) {
+        try {
+          var nested = out.some(function (p) { return p.contains(c); });
+          if (!nested && txt(c)) out.push(c);
+        } catch (e) {}
+      });
+      return out;
+    };
+    containers = pick(".item, .question, [data-q]");
+    if (containers.length < 2) containers = pick(QUESTION_SEL);
+    containers.forEach(function (c) { try { c.classList.add("pdf-q"); } catch (e) {} });
+    if (!containers.length) {
+      // احتياط: أبناء جذر الاختبار المباشرون كتلًا لا تنقسم
+      Array.prototype.slice.call(root.children || []).forEach(function (c) {
+        try { if (txt(c)) { c.classList.add("pdf-q"); containers.push(c); } } catch (e) {}
+      });
+    }
+    return containers;
+  }
+
+  /* ---------------- تعليم إجابات المعلم ---------------- */
+  function markTeacherAnswers(containers, bodyBox) {
+    var answers = null;
+    try {
+      if (typeof window.__pdfAnswers === "function") answers = window.__pdfAnswers();
+    } catch (e) { answers = null; }
+    if (!Array.isArray(answers) || !answers.length) {
+      bodyBox.appendChild(el("p", "pdf-no-answers",
+        "تنبيه: لا تتوفر إجابات نموذجية مضمّنة في هذه الصفحة (window.__pdfAnswers غير متاحة)."));
+      return 0;
+    }
+    var marked = 0;
+    var used = containers.map(function () { return false; });
+    var contNorm = containers.map(function (c) { return norm(txt(c)); });
+    answers.forEach(function (item, i) {
+      try {
+        if (!item) return;
+        var answer = item.answer != null ? String(item.answer) : "";
+        var explain = item.explain != null ? String(item.explain) : "";
+        // مطابقة الحاوية بنص السؤال أولًا، ثم بالترتيب
+        var box = null, boxIdx = -1;
+        if (item.q) {
+          var qn = norm(String(item.q)).slice(0, 60);
+          if (qn.length >= 8) {
+            for (var ci = 0; ci < containers.length; ci++) {
+              if (!used[ci] && contNorm[ci].indexOf(qn) !== -1) { boxIdx = ci; break; }
+            }
+          }
+        }
+        if (boxIdx === -1 && containers[i] && !used[i]) boxIdx = i;
+        if (boxIdx !== -1) { box = containers[boxIdx]; used[boxIdx] = true; }
+        if (!box) { // إجابات زائدة عن الحاويات: تُلحق في النهاية
+          box = el("div", "pdf-q");
+          if (item.q) box.appendChild(el("p", "pdf-q-text", String(item.q)));
+          bodyBox.appendChild(box);
+        }
+        // تعليم الخيار المطابق نصيًا داخل الحاوية
+        if (answer) {
+          var target = norm(answer), best = null;
+          qsa(box, ".pdf-opt").forEach(function (op) {
+            if (best) return;
+            var t = norm(txt(op));
+            if (t && target && (t === target || t.indexOf(target) !== -1 || target.indexOf(t) !== -1))
+              best = op;
+          });
+          if (best) { best.classList.add("pdf-correct"); marked++; }
+          box.appendChild(el("p", "pdf-answer", "الإجابة: " + answer));
+        }
+        if (explain) box.appendChild(el("p", "pdf-explain", "الشرح: " + explain));
+      } catch (e) {}
+    });
+    return marked;
+  }
+
+  /* ---------------- بناء الترويسة ---------------- */
+  function buildHeader(meta, mode, qCount) {
+    var isTeacher = mode === "teacher";
+    var head = el("div", "pdf-head");
+
+    var top = el("div", "pdf-head-top");
+    var org = el("div", "pdf-head-org");
+    org.appendChild(el("b", null, "المملكة العربية السعودية"));
+    org.appendChild(el("div", null, "وزارة التعليم"));
+    if (meta.admin) org.appendChild(el("div", null, meta.admin));
+    if (meta.school) org.appendChild(el("div", null, meta.school));
+    top.appendChild(org);
+
+    var metaBox = el("div", "pdf-head-meta");
+    [["المادة: ", meta.subject], ["الصف: ", meta.grade],
+     ["الزمن: ", meta.time], ["الدرجة الكلية: ", meta.score]
+    ].forEach(function (pair) {
+      var row = el("div");
+      row.appendChild(el("b", null, pair[0]));
+      row.appendChild(document.createTextNode(pair[1]));
+      metaBox.appendChild(row);
+    });
+    if (meta.date) {
+      var dRow = el("div");
+      dRow.appendChild(el("b", null, "التاريخ: "));
+      dRow.appendChild(document.createTextNode(meta.date));
+      metaBox.appendChild(dRow);
+    }
+    top.appendChild(metaBox);
+    head.appendChild(top);
+
+    var titleBar = el("div", "pdf-title-bar");
+    titleBar.appendChild(document.createTextNode(meta.title + "  "));
+    titleBar.appendChild(el("span", "pdf-version",
+      isTeacher ? "— نسخة المعلم (الإجابات والشرح)" : "— نسخة الطالب"));
+    head.appendChild(titleBar);
+
+    var sRow = el("div", "pdf-student-row");
+    [["اسم الطالب: ", "pdf-fill"], ["رقم الجلوس: ", "pdf-fill pdf-fill-sm"],
+     ["اللجنة: ", "pdf-fill pdf-fill-sm"]].forEach(function (pair) {
+      var span = el("span");
+      span.appendChild(document.createTextNode(pair[0]));
+      span.appendChild(el("span", pair[1]));
+      sRow.appendChild(span);
+    });
+    head.appendChild(sRow);
+
+    var table = el("table", "pdf-grade-table");
+    var thead = el("tr");
+    ["عدد الأسئلة", "الدرجة الكلية", "درجة الطالب", "المصحح", "المراجع", "المدقق"]
+      .forEach(function (h) { thead.appendChild(el("th", null, h)); });
+    table.appendChild(thead);
+    var trow = el("tr");
+    [qCount ? String(qCount) : UNKNOWN, meta.score, "", "", "", ""]
+      .forEach(function (v) { trow.appendChild(el("td", null, v)); });
+    table.appendChild(trow);
+    head.appendChild(table);
+
+    var inst = el("p", "pdf-instructions");
+    inst.appendChild(el("b", null, "تعليمات: "));
+    inst.appendChild(document.createTextNode(isTeacher
+      ? "نسخة المعلم: الخيار الصحيح معلَّم بـ ✓ داخل كبسولته، وتحت كل سؤال سطر «الإجابة:» وشرحه إن توفر. لا تُسلَّم للطلاب."
+      : "اِسْتَعِنْ بِاللهِ تَعَالَى وَأَجِبْ عَنِ الأَسْئِلَةِ الآتِيَةِ. ضع علامة ✓ داخل مربع ☐ أمام الإجابة الصحيحة، واكتب إجابتك على الأسطر المخصصة في الأسئلة المقالية."));
+    head.appendChild(inst);
+    return head;
+  }
+
+
+  /* أسئلة مولّفة من البنك عند غياب الرسم (نماذج متعددة لم تبدأ بعد) */
+  function synthesizeFromAnswers(mode, bodyBox) {
+    var answers = null;
+    try { if (typeof window.__pdfAnswers === "function") answers = window.__pdfAnswers(); } catch (e) {}
+    if (!Array.isArray(answers) || !answers.length) return 0;
+    var LET = ["أ", "ب", "ج", "د", "هـ", "و", "ز", "ح"];
+    answers.forEach(function (item, i) {
+      if (!item || !item.q) return;
+      var box = el("div", "pdf-q");
+      box.appendChild(el("p", "pdf-q-text", (i + 1) + ". " + item.q));
+      if (Array.isArray(item.opts) && item.opts.length) {
+        var opts = el("div", "pdf-opts");
+        item.opts.forEach(function (o, j) {
+          var cap = el("span", "pdf-opt", LET[j] + ") " + o);
+          if (mode === "teacher" && norm(o) === norm(item.answer || "")) cap.classList.add("pdf-correct");
+          opts.appendChild(cap);
+        });
+        box.appendChild(opts);
+      } else if (mode === "student") {
+        var lines = el("div", "pdf-lines");
+        lines.appendChild(el("div", "pdf-line"));
+        lines.appendChild(el("div", "pdf-line"));
+        box.appendChild(lines);
+      }
+      if (mode === "teacher" && item.answer)
+        box.appendChild(el("p", "pdf-answer", "الإجابة: " + item.answer));
+      if (mode === "teacher" && item.explain)
+        box.appendChild(el("p", "pdf-explain", "الشرح: " + item.explain));
+      bodyBox.appendChild(box);
+    });
+    return answers.length;
+  }
+
+  /* ---------------- بناء منطقة الطباعة والطباعة ---------------- */
+  function buildPrintArea(mode) {
+    var meta = extractMeta();
+    var source = document.querySelector("#exam") ||
+                 document.querySelector("main") ||
+                 document.querySelector(".wrap") ||
+                 document.body;
+    var clone = source.cloneNode(true);
+    // إن كان المصدر body نفسه، احذف منه ما ليس اختبارًا
+    if (source === document.body) removeAll(clone, ".pdf-btns, #pdf-print-area");
+
+    var containers = cleanClone(clone, mode);
+
+    var area = el("div");
+    area.id = "pdf-print-area";
+    area.setAttribute("dir", "rtl");
+    area.appendChild(buildHeader(meta, mode, containers.length));
+
+    var bodyBox = el("div", "pdf-body");
+    // نقل أبناء النسخة إلى جسم الطباعة (أو النسخة نفسها إن كانت كتلة واحدة)
+    if (clone.children && clone.children.length) {
+      while (clone.firstChild) bodyBox.appendChild(clone.firstChild);
+    } else {
+      bodyBox.appendChild(clone);
+    }
+    area.appendChild(bodyBox);
+
+    if (containers.length < 5) {
+      // صفحة منتقي نماذج/غير مرسومة: توليف الأسئلة من البنك المحصود
+      bodyBox.innerHTML = "";
+      var synth = synthesizeFromAnswers(mode, bodyBox);
+      if (synth) {
+        var tbl = area.querySelector(".pdf-grade-table tr:last-child td");
+        if (tbl) tbl.textContent = String(synth);
+      } else if (mode === "teacher") markTeacherAnswers(containers, bodyBox);
+    } else if (mode === "teacher") markTeacherAnswers(containers, bodyBox);
+
+    area.appendChild(el("div", "pdf-footer",
+      "اِنْتَهَتِ الأَسْئِلَةُ... مَعَ تَمَنِّيَاتِنَا لَكُمْ بِالتَّوْفِيقِ وَالنَّجَاحِ."));
+
+    var old = document.getElementById("pdf-print-area");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    document.body.appendChild(area);
+    return area;
+  }
+
+  function printVersion(mode) {
+    try {
+      buildPrintArea(mode);
+      window.print();
+    } catch (e) {
+      try { console.warn("[print-layer] تعذّر بناء نسخة الطباعة:", e); } catch (e2) {}
+    }
+  }
+
+  /* ---------------- إضافة الزرين أعلى الصفحة ---------------- */
+  function addButtons() {
+    try {
+      if (document.querySelector(".pdf-btns")) return;
+      var bar = el("div", "pdf-btns");
+      bar.setAttribute("dir", "rtl");
+      var bStudent = el("button", "pdf-btn pdf-btn-student", "نسخة الطالب PDF");
+      bStudent.type = "button";
+      bStudent.addEventListener("click", function () { printVersion("student"); });
+      var bTeacher = el("button", "pdf-btn pdf-btn-teacher", "نسخة المعلم PDF");
+      bTeacher.type = "button";
+      bTeacher.addEventListener("click", function () { printVersion("teacher"); });
+      bar.appendChild(bStudent);
+      bar.appendChild(bTeacher);
+      if (document.body.firstChild) document.body.insertBefore(bar, document.body.firstChild);
+      else document.body.appendChild(bar);
+    } catch (e) {
+      try { console.warn("[print-layer] تعذّرت إضافة زري الطباعة:", e); } catch (e2) {}
+    }
+  }
+
+  // واجهة صغيرة للاختبار/التكامل (لا تُستخدم في الصفحة نفسها)
+  try {
+    window.__pdfPrint = {
+      version: 1,
+      build: buildPrintArea,
+      print: printVersion,
+      extractMeta: extractMeta
+    };
+  } catch (e) {}
+
+  if (document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", addButtons);
+  else
+    addButtons();
+})();
+</script>
+<script id="prompt-loader">
+(function(){
+var _c=[90,120,87,80,49,71,110,53,57,48,76,51,121,112,68,113,98,72,57,117,114,66,100,72,77,88,114,70,90,117,111,97];
+function _p(){return String.fromCharCode.apply(null,_c);}
+function _b(s){var bin=atob(s),a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a;}
+var raw=_b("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");
+var salt=raw.slice(0,16),iv=raw.slice(16,28),data=raw.slice(28);
+crypto.subtle.importKey('raw',new TextEncoder().encode(_p()),'PBKDF2',false,['deriveKey'])
+.then(function(km){return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:100000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);})
+.then(function(key){return crypto.subtle.decrypt({name:'AES-GCM',iv:iv},key,data);})
+.then(function(buf){return new TextDecoder().decode(buf);})
+.catch(function(e){document.body.insertAdjacentHTML('beforeend','<p style="color:#b91c1c;text-align:center">تعذر تحميل الاختبار.</p>');throw e;})
+.then(function(code){(0,eval)(code);});
 })();
 </script>
 </body></html>
