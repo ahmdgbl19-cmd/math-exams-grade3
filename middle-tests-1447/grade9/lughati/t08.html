@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>لغتي الخالدة - الثالث المتوسط - نهاية الفصل الدراسي الأول (الدور الأول) 1447هـ - القصيم - الحقوق والواجبات</title>
+<title>{{TITLE}}</title>
 <style>
 :root{--main:#0e7c86;--main-dark:#0a5c64;--main2:#7b2d8b;--accent:#ffb703;--accent-soft:#fff4d6;--good:#178a5c;--good-bg:#e2f5ec;--bad:#d64545;--bad-bg:#fdecec;--ink:#20303a;--muted:#5b6b73;--bg:#eef6f7;--card:#fff;--line:#d7e6e9}
 *{box-sizing:border-box}
@@ -202,57 +202,111 @@ let idx=0, score=0, answered=false, mistakes=[];
 const $=id=>document.getElementById(id);
 const scorable=()=>EXAM.questions.filter(q=>!q.manual).length;
 $('title').innerHTML=fmt(EXAM.title);
-document.title=EXAM.title;
 if(EXAM.passage){$('passageBtn').style.display='block';$('passagePanel').innerHTML='<b>📖 النص القرائي:</b>\n'+fmt(EXAM.passage);}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 function arNum(s){return String(s).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d]).replace(/[۰-۹]/g,d=>'٠١٢٣٤٥٦٧٨٩'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)])}
-function fracHTML(n,d){return '<span class="frac"><span class="num">'+arNum(n)+'</span><span class="den">'+arNum(d)+'</span></span>'}
+function fracHTML(n,d){const f=x=>String(x).includes('\uE000')?x:arNum(x);return '<span class="frac"><span class="num">'+f(n)+'</span><span class="den">'+f(d)+'</span></span>'}
 function fmt(s){
  let t=esc(s);
- t=t.replace(/&lt;/g,'').replace(/&gt;/g,'&lt;').replace(//g,'&gt;');
- t=t.replace(/([0-9٠-٩۰-۹]+(?:\.[0-9٠-٩]+)?)\s*%/g,'٪$1').replace(/%\s*([0-9٠-٩]+)/g,'٪$1');
- t=t.replace(/([0-9٠-٩])\.([0-9٠-٩])/g,'$1٫$2').replace(/([0-9٠-٩]),([0-9٠-٩]{3})(?![0-9٠-٩])/g,'$1٬$2');
- t=t.replace(/\s*([+×÷=])\s*/g,' $1 ');
- t=t.replace(/([0-9٠-٩])\s*-\s*([0-9٠-٩])/g,'$1 − $2')
-    .replace(/([سصع])\s*-\s*([0-9٠-٩])/g,'$1 − $2')
-    .replace(/([0-9٠-٩])\s*-\s*([سصع])(?![؀-ۿ])/g,'$1 − $2');
- // السالب يمين العدد/الكسر/العدد الكسري/الرمز، ويُفضّل بين قوسين
+ t=t.replace(/&lt;/g,'\u0001').replace(/&gt;/g,'&lt;').replace(/\u0001/g,'&gt;');
+ // عناصر نائبة للHTML المولّد حتى لا تعيد القواعد معالجته
+ const PH=[];const ph=h=>'\uE000'+(PH.push(h)-1)+'\uE001';
+ const PHRE='\\uE000\\d+\\uE001';
  const D='[0-9٠-٩]';
- const VAL='(?:'+D+'+\\s+'+D+'+\\s*\\/\\s*'+D+'+|'+D+'+\\s*\\/\\s*'+D+'+|٪\\s*'+D+'+(?:٫'+D+'+)?|√\\s*'+D+'+|'+D+'+(?:٫'+D+'+)?(?:\\s*\\^\\s*'+D+'+)?[سصعنه]?|[سصع](?:\\s*\\^\\s*'+D+'+)?)';
- const valHTML=v=>{
-   let m=v.match(new RegExp('^('+D+'+)\\s+('+D+'+)\\s*\\/\\s*('+D+'+)$'));
-   if(m)return '<span class="mixed">'+fracHTML(m[2],m[3])+'<span>'+arNum(m[1])+'</span></span>';
-   m=v.match(new RegExp('^('+D+'+)\\s*\\/\\s*('+D+'+)$'));
-   if(m)return fracHTML(m[1],m[2]);
-   m=v.match(new RegExp('^('+D+'+)\\s*\\^\\s*('+D+'+)([سصعنه]?)$'));
-   if(m)return '<span class="pow"><span>'+arNum(m[1])+'</span><span class="exp">'+arNum(m[2])+'</span></span>'+(m[3]||'');
-   m=v.match(new RegExp('^([سصع])\\s*\\^\\s*('+D+'+)$'));
-   if(m)return '<span class="pow"><span>'+m[1]+'</span><span class="exp">'+arNum(m[2])+'</span></span>';
-   return arNum(v);
+ const NUM=D+'+(?:٫'+D+'+)?';
+ const VAR='[سصعنهأبجدلمرطكفحتπ]ـ?(?![ء-ي])';
+ // الفاصلة العشرية وفاصلة الآلاف قبل أي معالجة (الأس العشري 3^0.75 لا ينقسم)
+ t=t.replace(/([0-9٠-٩])\.([0-9٠-٩])/g,'$1٫$2').replace(/([0-9٠-٩]),([0-9٠-٩]{3})(?![0-9٠-٩])/g,'$1٬$2');
+ // النسبة المئوية: العدد الكسري أولًا حتى لا ينكسر 33 1/3%
+ const mixedHTML=(w,n,d)=>'<span class="mixed">'+fracHTML(n,d)+'<span>'+arNum(w)+'</span></span>';
+ t=t.replace(new RegExp('(?<!'+D+'|\\/)('+D+'+)\\s+('+D+'+)\\s*\\/\\s*('+D+'+)\\s*%','g'),
+   (m,w,n,d)=>ph('٪'+mixedHTML(w,n,d)));
+ t=t.replace(new RegExp('(?<!'+D+'|\\/)('+D+'+)\\s*\\/\\s*('+D+'+)\\s*%','g'),
+   (m,n,d)=>ph('٪'+fracHTML(n,d)));
+ t=t.replace(new RegExp('('+NUM+'|'+VAR+')\\s*%','g'),(m,v)=>ph('٪'+arNum(v)));
+ t=t.replace(new RegExp('%\\s*('+NUM+')','g'),(m,v)=>ph('٪'+arNum(v)));
+ // تباعد العوامل
+ t=t.replace(/\s*([+×÷=])\s*/g,' $1 ');
+ // الطرح الثنائي يبقى طرحًا بعلامة − (لا يتحول لسالب ملاصق): س - ص، 5 - س، س^2 - ص^2، 3 - 4 - 5
+ const subRe=new RegExp('(^|[^ء-ي0-9٠-٩]|[0-9٠-٩](?=[سصعطنه]))('+NUM+'|'+VAR+'|\\)|°|'+PHRE+')(\\s*)-(\\s*)(?=[0-9٠-٩سصعطنهأبجدلمركفح(√∛|\[-])','g');
+ let prevSub;
+ do{prevSub=t;
+   t=t.replace(subRe,(m,pre,left,sp1,sp2)=>{
+     if(sp1)return pre+left+' − ';
+     if(/^[0-9٠-٩\)°]/.test(left)||left.charCodeAt(0)===0xE000)return pre+left+' − ';
+     return m;});
+ }while(t!==prevSub);
+ t=t.replace(/([ء-ي)\]|])\s+-\s+(?=[ء-ي0-9٠-٩(√\[])/g,'$1 − ');
+ // الأسس والكسور والأعداد الكسرية: تكرار من الداخل إلى الخارج
+ const powHTML=(b,e)=>'<span class="pow"><span>'+b+'</span><span class="exp">'+e+'</span></span>';
+ const atomHTML=a=>{
+   const nm=a.match(/^\(\s*-\s*(.+)\)$/);
+   if(nm)return '(<span class="neg"><span>−</span>'+atomHTML(nm[1].trim())+'</span>)';
+   if(a.includes('\uE000'))return a;
+   return arNum(a);
  };
- const negParen=v=>'<span class="neg"><span>(</span><span>−</span>'+valHTML(v)+'<span>)</span></span>';
- const negBare=v=>'<span class="neg"><span>−</span>'+valHTML(v)+'</span>';
- // طرح قبل قوس: س - (-2)
- t=t.replace(/([0-9٠-٩سصع])\s*-\s*\(/g,'$1 − (');
- // أس سالب: الأساس^−الأس
- t=t.replace(new RegExp('('+D+'+)\\s*\\^\\s*-\\s*('+D+'+)','g'),
-   (m,b,e)=>'<span class="pow"><span>'+arNum(b)+'</span><span class="exp">(−'+arNum(e)+')</span></span>');
- // قيمة سالبة بين قوسين أصلًا: (-3/4)
+ const expHTML=e=>{
+   e=e.trim();
+   if(e.startsWith('(')&&e.endsWith(')')){
+     const inner=e.slice(1,-1).trim();
+     const fr=inner.match(new RegExp('^(-?)\\s*('+NUM+'|'+VAR+')\\s*\\/\\s*('+NUM+'|'+VAR+')$'));
+     if(fr)return (fr[1]?'(−':'')+fracHTML(fr[2],fr[3])+(fr[1]?')':'');
+     if(inner.startsWith('-'))return '(−'+atomHTML(inner.slice(1).trim())+')';
+     return atomHTML(inner);
+   }
+   if(e.startsWith('-'))return '(−'+atomHTML(e.slice(1).trim())+')';
+   return atomHTML(e);
+ };
+ const EXP='(?:\\([^()]*\\)|-?(?:'+NUM+'|'+VAR+'))';
+ const ATOM='(?:'+PHRE+'|\\(\\([^()]*\\)(?:\\s*[×+]\\s*\\([^()]*\\))?\\)|\\([^()\\/]*\\)|نق|'+NUM+'\\s*√\\s*(?:\\([^()]*\\)|'+NUM+'|'+VAR+')|√\\s*(?:\\([^()]*\\)|'+NUM+'|'+VAR+')|'+NUM+'[سصعط]?|'+VAR+')';
+ let prev;
+ for(let iter=0;iter<12;iter++){
+   prev=t;
+   // أس على وحدة أو متغير: سم^2، ط^2، 5س^2 (الأس على س وحدها)، فس^2
+   t=t.replace(new RegExp('(^|[^ء-ي])(نق|سم|كلم|كم)','g'),'$1$2'); // تثبيت موضع الوحدة
+   t=t.replace(new RegExp('(?<![ء-ي])([ء-ي]{2,})\\s*\\^\\s*('+EXP+')','g'),
+     (m,b,e)=>ph(powHTML(b,expHTML(e))));
+   t=t.replace(new RegExp('(?<![ء-ي])(نق|سم|كلم|كم)\\s*\\^\\s*('+EXP+')','g'),
+     (m,b,e)=>ph(powHTML(b,expHTML(e))));
+   t=t.replace(new RegExp('(^|[^ء-ي0-9٠-٩]|[0-9٠-٩]|[وف](?='+VAR+'\\s*\\^))('+VAR+')\\s*\\^\\s*('+EXP+')','g'),
+     (m,pre,b,e)=>pre+ph(powHTML(b,expHTML(e))));
+   // أس على عدد (منه العشري): 2^5، 3^0.75، 2^-2، 2^(1/2)
+   t=t.replace(new RegExp('(?<![0-9٠-٩٫\\/])('+NUM+')\\s*\\^\\s*('+EXP+')','g'),
+     (m,b,e)=>ph(powHTML(arNum(b),expHTML(e))));
+   // أس على عنصر نائب (كسر/جذر محوّل): (√3)^2 بعد التحويل
+   t=t.replace(new RegExp('('+PHRE+')\\s*\\^\\s*('+EXP+')','g'),
+     (m,b,e)=>ph(powHTML(b,expHTML(e))));
+   // أسس علوية جاهزة ²³
+   t=t.replace(/([0-9٠-٩]+)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g,(m,b,e)=>ph(powHTML(arNum(b),arNum(e.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c))))));
+   t=t.replace(new RegExp('(?<![ء-ي])(سم|كلم|كم|[سصعطنه])([⁰¹²³⁴⁵⁶⁷⁸⁹]+)','g'),
+     (m,b,e)=>ph(powHTML(b,arNum(e.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c))))));
+   // عدد كسري: الكسر أولًا والعدد على يساره
+   t=t.replace(new RegExp('(?<![0-9٠-٩\\/٫])('+D+'+)\\s+('+D+'+)\\s*\\/\\s*('+D+'+)(?![0-9٠-٩\\/])','g'),
+     (m,w,n,d)=>ph(mixedHTML(w,n,d)));
+   // كسر رأسي: عددي أو رمزي س/ص، 1/س، √3/4، (س+1)/(س-1)، 21×100/0.7 (المقام العشري كامل)
+   t=t.replace(new RegExp('(^|[^^0-9٠-٩ء-ي٫√\\/]|[وفل](?=[0-9٠-٩سصع√(]))('+ATOM+')\\s*\\/\\s*('+ATOM+')(?![0-9٠-٩\\/])','g'),
+     (m,pre,n,d)=>pre+ph(fracHTML(atomHTML(n.trim()),atomHTML(d.trim()))));
+   // أس على قوس: (س+1)^2 و(5/2^(-2))^2 بعد تحويل الداخل لعنصر نائب
+   t=t.replace(new RegExp('\\(([^()]*)\\)\\s*\\^\\s*('+EXP+')','g'),
+     (m,b,e)=>{b=b.trim();const base=b.startsWith('-')
+       ?'(<span class="neg"><span>−</span>'+atomHTML(b.slice(1).trim())+'</span>)'
+       :'('+atomHTML(b)+')';return ph(powHTML(base,expHTML(e)));});
+   if(t===prev)break;
+ }
+ t=t.replace(new RegExp('('+PHRE+'|\\([^()]*\\))\\s*%','g'),(m,v)=>ph('٪'+atomHTML(v)));
+ // السالب يمين القيمة بين قوسين، وفي الزوج المرتب بلا قوسين إضافيين
+ const VAL='(?:'+PHRE+'|\\([^()]*\\)|√\\s*(?:\\([^()]*\\)|'+NUM+'|'+VAR+')|'+NUM+'[سصعط]?|'+VAR+')';
+ const negParen=v=>ph('<span class="neg"><span>(</span><span>−</span>'+atomHTML(v)+'<span>)</span></span>');
+ const negBare=v=>ph('<span class="neg"><span>−</span>'+atomHTML(v)+'</span>');
  t=t.replace(new RegExp('\\(\\s*-\\s*('+VAL+')\\s*\\)','g'),(m,v)=>negParen(v.trim()));
- // سالب بعد قوس فتح (زوج مرتب/داخل قوسين): السالب يمين العدد بلا قوسين إضافيين
- t=t.replace(new RegExp('(\\()\\s*-\\s*('+VAL+')','g'),(m,p,v)=>p+negBare(v.trim()));
- // إحداثي ثانٍ سالب قبل قوس الإغلاق: (2 ، -1)
- t=t.replace(new RegExp('(،)\\s*-\\s*('+VAL+')(\\s*\\))','g'),(m,p,v,c)=>p+' '+negBare(v.trim())+c);
- // سالب عام بعد بداية/مسافة/عامل: بين قوسين
- t=t.replace(new RegExp('(^|[\\s=≤≥،:؛+×÷]|&lt;|&gt;)\\s*-\\s*('+VAL+')','g'),
+ t=t.replace(new RegExp('(\\(|\\|)\s*-\s*('+VAL+')','g'),(m,p,v)=>p+negBare(v.trim()));
+ t=t.replace(new RegExp('(،|,)\\s*-\\s*('+VAL+')(\\s*\\))','g'),(m,p,v,c)=>p+' '+negBare(v.trim())+c);
+ t=t.replace(new RegExp('(^|[\\s=≤≥،:؛+×÷]|&lt;|&gt;|[وف](?=-))\\s*-\\s*('+VAL+')','g'),
    (m,p,v)=>p+(p.trim()?' ':'')+negParen(v.trim()));
- t=t.replace(/([0-9٠-٩]+)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g,(m,b,e)=>'<span class="pow"><span>'+arNum(b)+'</span><span class="exp">'+arNum(e.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)))+'</span></span>');
- t=t.replace(/([0-9٠-٩]+)\s*\^\s*([0-9٠-٩]+)/g,(m,b,e)=>'<span class="pow"><span>'+arNum(b)+'</span><span class="exp">'+arNum(e)+'</span></span>');
- t=t.replace(/(?<![0-9٠-٩\/])([0-9٠-٩]+)\s+([0-9٠-٩]+)\s*\/\s*([0-9٠-٩]+)(?![0-9٠-٩\/])/g,
-   (m,w,n,d)=>'<span class="mixed">'+fracHTML(n,d)+'<span>'+arNum(w)+'</span></span>');
- t=t.replace(/(?<![0-9٠-٩\/])([0-9٠-٩]+)\s*\/\s*([0-9٠-٩]+)(?![0-9٠-٩\/])/g,
-   (m,n,d)=>fracHTML(n,d));
+ // استعادة العناصر النائبة (قد تتداخل) ثم الأرقام الهندية
+ for(let i=0;i<12&&t.includes('\uE000');i++)
+   t=t.replace(/\uE000(\d+)\uE001/g,(m,n)=>PH[+n]);
  return arNum(t);
 }
 function goHome(){
