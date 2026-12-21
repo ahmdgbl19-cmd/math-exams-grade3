@@ -244,5 +244,39 @@ setInterval(function(){
 },1200);
 })();
 </script>
+<!-- exam-print-number -->
+<style>
+#exam-print-num{display:none!important}
+@media print{
+body>#exam-print-num{display:flex!important;position:fixed;top:3mm;left:3mm;z-index:2147483647;align-items:center;justify-content:center;min-width:13mm;height:13mm;padding:1mm 2.5mm;border:.9mm solid #1a3a8f;border-radius:2mm;background:#fff;color:#1a3a8f;font:800 22pt/1 Tajawal,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body.exam-print-teacher>#exam-print-num{background:#1e9e4a;border-color:#0d6e2f;color:#fff}
+}
+</style>
+<div id="exam-print-num" aria-hidden="true">١٨</div>
+<script>
+(function(){
+function setTeacher(t){if(document.body)document.body.classList.toggle('exam-print-teacher',!!t);}
+document.addEventListener('click',function(e){
+ var el=e.target&&e.target.closest?e.target.closest('button,a,[onclick]'):null;
+ if(!el)return;
+ var sig=(el.textContent||'')+' '+(el.getAttribute('onclick')||'')+' '+(el.className||'');
+ if(/المعلم|teacher|exportPDF\(\s*true/.test(sig))setTeacher(true);
+ else if(/الطالب|student|exportPDF\(\s*false/.test(sig))setTeacher(false);
+},true);
+function wrap(name){
+ var fn=window[name];
+ if(typeof fn==='function'&&!fn.__examPrintNum){
+  var orig=fn;
+  window[name]=function(a){setTeacher(a===true||a==='teacher');return orig.apply(this,arguments);};
+  window[name].__examPrintNum=1;
+ }
+}
+var tries=0,timer=setInterval(function(){
+ wrap('exportPDF');wrap('buildPrint');
+ if(++tries>300)clearInterval(timer);
+},100);
+})();
+</script>
+<!-- /exam-print-number -->
 </body>
 </html>
