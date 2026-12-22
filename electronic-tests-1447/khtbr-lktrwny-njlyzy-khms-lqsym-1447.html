@@ -687,7 +687,20 @@ table.exam-print-table td{display:table-cell!important;padding:0!important;borde
 body.exam-print-teacher .exam-print-num-badge{background:#1e9e4a;border-color:#0d6e2f;color:#fff}
 body.exam-print-webkit .exam-print-qnum{display:inline-flex!important;float:left;align-items:center;justify-content:center;min-width:8mm;height:8mm;padding:.5mm 1.5mm;margin:0 0 1mm 2mm;border:.6mm solid #1a3a8f;border-radius:1.5mm;background:#fff;color:#1a3a8f;font:800 13pt/1 Tajawal,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body.exam-print-webkit.exam-print-teacher .exam-print-qnum{background:#1e9e4a;border-color:#0d6e2f;color:#fff}
+#exam-pdf-overlay{display:none!important}
 }
+/* تصدير PDF داخل WebView (Telegram/WhatsApp): شاشة فقط */
+#exam-pdf-overlay{position:fixed;inset:0;z-index:2147483000;background:#f4f1ea;overflow:auto;direction:rtl;font-family:Tajawal,Arial,sans-serif}
+#exam-pdf-bar{position:sticky;top:0;z-index:2;background:#fff8ec;border-bottom:2px solid #b8822d;padding:14px;text-align:center;color:#5b3a1a}
+#exam-pdf-bar .exam-pdf-msg{font-size:18px;font-weight:800;margin:0 0 10px}
+#exam-pdf-bar button,#exam-pdf-bar a{display:inline-block;margin:4px;padding:11px 22px;border-radius:999px;border:2px solid #5b3a1a;background:#fff;color:#5b3a1a;font:800 16px Tajawal,Arial,sans-serif;cursor:pointer;text-decoration:none}
+#exam-pdf-bar button.exam-pdf-main{background:#14532d;border-color:#14532d;color:#fff}
+#exam-pdf-root{width:794px;margin:0 auto;background:#fff;color:#111}
+.exam-pdf-page{position:relative;width:794px;height:1123px;padding:38px 38px 53px;box-sizing:border-box;background:#fff;overflow:hidden;margin:0 auto 12px;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+.exam-pdf-head{display:flex;justify-content:flex-start;height:58px}
+.exam-pdf-badge{display:inline-flex;align-items:center;justify-content:center;min-width:49px;height:49px;padding:2px 10px;border:3.4px solid #1a3a8f;border-radius:8px;background:#fff;color:#1a3a8f;font:800 29px/1 Tajawal,Arial,sans-serif}
+#exam-pdf-root.exam-print-teacher .exam-pdf-badge{background:#1e9e4a;border-color:#0d6e2f;color:#fff}
+.exam-pdf-foot{position:absolute;bottom:18px;left:0;right:0;text-align:center;font:700 13px Tajawal,Arial,sans-serif;color:#5b6b73}
 </style>
 <div id="exam-print-num" aria-hidden="true">٨١</div>
 <script>
@@ -750,7 +763,245 @@ document.addEventListener('click',function(e){
  else if(/الطالب|student|exportPDF\(\s*false/.test(sig))setTeacher(false);
 },true);
 var origPrint=window.print;
-window.print=function(){try{apply();}catch(e){}return origPrint.apply(window,arguments);};
+/* ---- تصدير PDF حقيقي داخل WebView (Telegram/WhatsApp) ---- */
+var pdfBusy=false;
+function needsPdf(){
+ if(window.__forcePdfExport||/[?&]pdfexport=1/.test(location.search))return true;
+ if(typeof origPrint!=='function')return true;
+ var ua=navigator.userAgent||'';
+ return /Telegram|WhatsApp|FBAN|FBAV|Instagram|MicroMessenger|Line\/|; wv\)|WebView/i.test(ua);
+}
+function loadScript(src){
+ return new Promise(function(res,rej){
+  var s=document.createElement('script');s.src=src;s.async=true;
+  var t=setTimeout(function(){rej(new Error('timeout'));},25000);
+  s.onload=function(){clearTimeout(t);res();};
+  s.onerror=function(){clearTimeout(t);rej(new Error('load'));};
+  document.head.appendChild(s);
+ });
+}
+function loadLibs(){
+ var jobs=[];
+ if(!window.html2canvas)jobs.push(loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js').catch(function(){
+  return loadScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');}));
+ if(!(window.jspdf&&window.jspdf.jsPDF))jobs.push(loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js').catch(function(){
+  return loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');}));
+ return Promise.all(jobs);
+}
+function scopeSelector(sel){
+ var parts=[],depth=0,cur='',i,c;
+ for(i=0;i<sel.length;i++){c=sel[i];
+  if(c==='('||c==='[')depth++;else if(c===')'||c===']')depth--;
+  if(c===','&&depth===0){parts.push(cur);cur='';}else cur+=c;}
+ parts.push(cur);
+ var out=[];
+ for(i=0;i<parts.length;i++){
+  var s=parts[i].trim();if(!s)continue;
+  if(s.indexOf(':not(#pdf-print-area)')>-1)continue;
+  if(s==='*'){out.push('#exam-pdf-root,#exam-pdf-root *');continue;}
+  s=s.replace(/^html(?=[\s>+~:.#\[]|$)/,'#exam-pdf-root');
+  s=s.replace(/^body(?=[\s>+~:.#\[]|$)/,'#exam-pdf-root');
+  if(s.indexOf('#exam-pdf-root')!==0)s='#exam-pdf-root '+s;
+  out.push(s);
+ }
+ return out.join(',');
+}
+function scopedPrintCss(){
+ var css='',i,j,k;
+ function walk(rules){
+  for(var n=0;n<rules.length;n++){
+   var r=rules[n];
+   if(r.type===4){ /* media */
+    if(/print/.test(r.media.mediaText))walk(r.cssRules);
+   }else if(r.selectorText&&r.style){
+    var sel=scopeSelector(r.selectorText);
+    if(sel)css+=sel+'{'+r.style.cssText+'}\n';
+   }
+  }
+ }
+ for(i=0;i<document.styleSheets.length;i++){
+  try{walk(document.styleSheets[i].cssRules);}catch(e){}
+ }
+ return css;
+}
+function pdfSource(){
+ var a=document.getElementById('printArea');
+ if(a&&a.childNodes.length)return a;
+ a=document.getElementById('pdf-print-area');
+ if(a&&a.childNodes.length)return a;
+ a=document.getElementById('exam-print-body');
+ if(a)return a;
+ return document.body;
+}
+function cleanClone(src){
+ var clone=src.cloneNode(true);
+ var kill=clone.querySelectorAll('script,style,link,#exam-print-num,.exam-print-qnum,#exam-pdf-overlay,.pdf-btns');
+ for(var i=0;i<kill.length;i++)kill[i].parentNode.removeChild(kill[i]);
+ var tables=clone.querySelectorAll('table.exam-print-table');
+ for(i=0;i<tables.length;i++){
+  var td=tables[i].querySelector('tbody td'),frag=document.createDocumentFragment();
+  if(td)while(td.firstChild)frag.appendChild(td.firstChild);
+  tables[i].parentNode.replaceChild(frag,tables[i]);
+ }
+ clone.removeAttribute('id');
+ if(src.id)clone.id=src.id;
+ clone.classList.add('exam-pdf-clone');
+ clone.style.display='block';
+ return clone;
+}
+function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];});}
+function generatePdf(){
+ if(pdfBusy)return;pdfBusy=true;
+ var teacher=document.body.classList.contains('exam-print-teacher')||/المعلم/.test(document.title);
+ var fname=(document.title||'اختبار').replace(/[\\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim()+'.pdf';
+ try{apply();}catch(e){}
+ var overlay=document.createElement('div');overlay.id='exam-pdf-overlay';
+ overlay.innerHTML='<div id="exam-pdf-bar"><p class="exam-pdf-msg">جارٍ تجهيز ملف PDF…</p></div><div id="exam-pdf-root"></div>';
+ document.body.appendChild(overlay);
+ var bar=overlay.querySelector('#exam-pdf-bar'),msg=bar.querySelector('.exam-pdf-msg');
+ var root=overlay.querySelector('#exam-pdf-root');
+ root.className=(teacher?'exam-print-teacher ':'')+(document.body.classList.contains('exam-print-webkit')?'exam-print-webkit':'');
+ var style=document.createElement('style');style.textContent=scopedPrintCss()+
+  '#exam-pdf-root .exam-pdf-clone{display:block!important;width:718px;margin:0 auto}'+
+  '#exam-pdf-root select{display:none!important}';
+ overlay.appendChild(style);
+ function fail(err){
+  pdfBusy=false;
+  msg.textContent='تعذّر توليد PDF هنا. جرّب فتح الرابط في متصفح الهاتف (Chrome أو Safari) ثم التصدير.';
+  var b1=document.createElement('button');b1.textContent='محاولة الطباعة';
+  b1.onclick=function(){try{origPrint.call(window);}catch(e){}};
+  var b2=document.createElement('button');b2.textContent='إغلاق';
+  b2.onclick=function(){overlay.parentNode.removeChild(overlay);};
+  bar.appendChild(b1);bar.appendChild(b2);
+  if(window.console)console.warn('[exam-pdf]',err);
+ }
+ loadLibs().then(function(){
+  var clone=cleanClone(pdfSource());
+  root.appendChild(clone);
+  return new Promise(function(res){setTimeout(res,350);}).then(function(){
+   var AVAIL=1123-38-53-58-6;
+   var units=[];
+   (function flatten(node,path){
+    for(var i=0;i<node.children.length;i++){
+     var el=node.children[i];
+     if(el.offsetHeight>AVAIL&&el.children.length>1&&!/^(TABLE|IMG)$/.test(el.tagName))flatten(el,path.concat(node));
+     else if(el.offsetHeight>0||el.textContent.trim())units.push({el:el,path:path.concat(node)});
+    }
+   })(clone,[]);
+   if(!units.length)units=[{el:clone,path:[]}];
+   var pages=[],cur=[],curH=0;
+   function newPage(){if(cur.length)pages.push(cur);cur=[];curH=0;}
+   units.forEach(function(unit,idx){
+    var u=unit.el;
+    var h=u.offsetHeight+parseFloat(getComputedStyle(u).marginTop||0)+parseFloat(getComputedStyle(u).marginBottom||0);
+    var heading=/p-sec|pdf-sec|section-title/.test(u.className||'')||/^H[12]$/.test(u.tagName);
+    if(cur.length&&curH+h>AVAIL)newPage();
+    if(heading&&cur.length&&curH+h+110>AVAIL)newPage();
+    unit.h=h;cur.push(unit);curH+=h;
+   });
+   newPage();
+   var pageHeights=pages.map(function(list){
+    var total=list.reduce(function(a,u){return a+(u.h||0);},0);
+    return Math.max(1123,total+58+91+12);
+   });
+   var totalPdfPages=pageHeights.reduce(function(a,h){return a+Math.ceil(h/1123);},0);
+   root.innerHTML='';
+   var pageEls=pages.map(function(list,pi){
+    var page=document.createElement('div');page.className='exam-pdf-page';
+    if(pageHeights[pi]>1123){page.style.height=pageHeights[pi]+'px';page.style.overflow='visible';}
+    var head=document.createElement('div');head.className='exam-pdf-head';
+    var bd=document.createElement('span');bd.className='exam-pdf-badge';bd.textContent=NUM;
+    head.appendChild(bd);page.appendChild(head);
+    var box=document.createElement('div');box.className='exam-pdf-clone';box.style.width='718px';box.style.margin='0 auto';
+    var lastPath=null,lastWrap=null;
+    list.forEach(function(unit){
+     var same=lastPath&&lastPath.length===unit.path.length&&unit.path.every(function(p,i){return p===lastPath[i];});
+     if(!same){
+      lastWrap=box;
+      unit.path.forEach(function(anc){
+       var w=anc.cloneNode(false);
+       if(anc!==clone)w.removeAttribute('id');
+       w.style.display='block';
+       lastWrap.appendChild(w);lastWrap=w;
+      });
+      lastPath=unit.path;
+     }
+     lastWrap.appendChild(unit.el);
+    });
+    page.appendChild(box);
+    var foot=document.createElement('div');foot.className='exam-pdf-foot';
+    foot.textContent='صفحة '+arNum(pi+1)+' من '+arNum(totalPdfPages);
+    page.appendChild(foot);root.appendChild(page);
+    return page;
+   });
+   var pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
+   var chain=Promise.resolve();
+   pageEls.forEach(function(page,pi){
+    chain=chain.then(function(){
+     msg.textContent='جارٍ تجهيز ملف PDF… صفحة '+arNum(pi+1)+' من '+arNum(pageEls.length);
+     return window.html2canvas(page,{scale:1.6,backgroundColor:'#ffffff',useCORS:true,logging:false,
+      onclone:function(doc){
+       var styles=doc.querySelectorAll('style');
+       for(var i=0;i<styles.length;i++)styles[i].textContent=styles[i].textContent.replace(/(oklch|oklab|lab|lch|color-mix)\([^)]*\)/g,'#666');
+       var styled=doc.querySelectorAll('[style]');
+       for(i=0;i<styled.length;i++){var v=styled[i].getAttribute('style');
+        if(/oklch|oklab|lab\(|lch\(|color-mix/.test(v))styled[i].setAttribute('style',v.replace(/(oklch|oklab|lab|lch|color-mix)\([^)]*\)/g,'#666'));}
+      }}).then(function(canvas){
+      var sliceH=Math.round(1123*1.6),slices=Math.max(1,Math.ceil(canvas.height/sliceH));
+      for(var si=0;si<slices;si++){
+       if(pi>0||si>0)pdf.addPage();
+       if(slices===1){
+        pdf.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',0,0,210,297);
+       }else{
+        var chunk=document.createElement('canvas');chunk.width=canvas.width;chunk.height=sliceH;
+        var ctx=chunk.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,chunk.width,chunk.height);
+        ctx.drawImage(canvas,0,si*sliceH,canvas.width,sliceH,0,0,canvas.width,sliceH);
+        if(si>0){ /* ختم رقم الاختبار على كل جزء */
+         ctx.fillStyle=teacher?'#1e9e4a':'#fff';ctx.strokeStyle=teacher?'#0d6e2f':'#1a3a8f';ctx.lineWidth=7;
+         ctx.beginPath();if(ctx.roundRect)ctx.roundRect(61,61,96,78,13);else ctx.rect(61,61,96,78);ctx.fill();ctx.stroke();
+         ctx.fillStyle=teacher?'#fff':'#1a3a8f';ctx.font='800 46px Tajawal,Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+         ctx.fillText(NUM,109,102);
+        }
+        pdf.addImage(chunk.toDataURL('image/jpeg',0.92),'JPEG',0,0,210,297);
+       }
+      }
+     });
+    });
+   });
+   return chain.then(function(){
+    var blob=pdf.output('blob');
+    pdfBusy=false;
+    msg.textContent='جاهز: '+arNum(totalPdfPages)+' صفحة، '+arNum(Math.round(blob.size/1024))+' كيلوبايت — '+fname;
+    overlay.setAttribute('data-pdf-pages',totalPdfPages);
+    overlay.setAttribute('data-pdf-size',blob.size);
+    var url=URL.createObjectURL(blob);
+    var share=document.createElement('button');share.className='exam-pdf-main';share.textContent='مشاركة / حفظ PDF';
+    share.onclick=function(){
+     var file=null;
+     try{file=new File([blob],fname,{type:'application/pdf'});}catch(e){}
+     if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:fname}).catch(function(){});
+     }else{
+      var a=document.createElement('a');a.href=url;a.download=fname;
+      document.body.appendChild(a);a.click();a.remove();
+     }
+    };
+    var open=document.createElement('a');open.textContent='فتح PDF';open.href=url;open.target='_blank';open.rel='noopener';
+    var close=document.createElement('button');close.textContent='إغلاق';
+    close.onclick=function(){overlay.parentNode.removeChild(overlay);};
+    bar.appendChild(share);bar.appendChild(open);bar.appendChild(close);
+    overlay.scrollTop=0;
+   });
+  });
+ }).catch(fail);
+}
+window.__examPdfExport=generatePdf;
+window.print=function(){
+ try{apply();}catch(e){}
+ if(needsPdf()){generatePdf();return;}
+ try{return origPrint.apply(window,arguments);}
+ catch(e){generatePdf();}
+};
 window.addEventListener('beforeprint',function(){try{apply();}catch(e){}});
 function wrapFn(name){
  var fn=window[name];
