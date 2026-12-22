@@ -841,6 +841,13 @@ document.addEventListener('click',function(e){
  var sig=(el.textContent||'')+' '+(el.getAttribute('onclick')||'')+' '+(el.className||'');
  if(/المعلم|teacher|exportPDF\(\s*true/.test(sig))setTeacher(true);
  else if(/الطالب|student|exportPDF\(\s*false/.test(sig))setTeacher(false);
+ /* مراقب: مسار تصدير لا ينادي window.print (أو ينادي طباعة إطار داخلي)
+    داخل WebView لا يترك الطالب بلا شيء — نولّد PDF بعد مهلة قصيرة */
+ if(/تصدير|exportPDF|buildPrint|نسخة الطالب|نسخة المعلم|طباعة/.test(sig)&&window.__examNeedsPdf&&window.__examNeedsPdf()){
+  setTimeout(function(){
+   if(!pdfBusy&&!document.getElementById('exam-pdf-overlay'))generatePdf();
+  },1200);
+ }
 },true);
 var origPrint=window.print;
 /* ---- تصدير PDF حقيقي داخل WebView (Telegram/WhatsApp) ---- */
@@ -848,25 +855,62 @@ var pdfBusy=false;
 function needsPdf(){
  if(window.__forcePdfExport||/[?&]pdfexport=1/.test(location.search))return true;
  if(typeof origPrint!=='function')return true;
+ /* Telegram يعرّف نفسه بجسر JS حتى لو غاب اسمه من UA (iOS خصوصًا) */
+ if(window.TelegramWebviewProxy||window.TelegramWebview||window.Telegram||/[?&#](tgWebAppData|tgWebAppVersion)=/.test(location.href))return true;
  var ua=navigator.userAgent||'';
- return /Telegram|WhatsApp|FBAN|FBAV|Instagram|MicroMessenger|Line\/|; wv\)|WebView/i.test(ua);
+ if(/Telegram|WhatsApp|FBAN|FBAV|FBIOS|Instagram|MicroMessenger|Line\/|Snapchat|Twitter|; wv\)|WebView/i.test(ua))return true;
+ /* WebView أندرويد القديم: Version/4.0 مع Chrome دون متصفح كامل */
+ if(/Android/.test(ua)&&/Version\/[\d.]+/.test(ua)&&/Chrome\//.test(ua))return true;
+ /* iOS: سفاري والمتصفحات الحقيقية تحمل Safari/ أو اسمها؛ WKWebView داخل
+    Telegram/WhatsApp وغيرهما يفتقدها، وwindow.print فيه موجود لكنه لا يفعل شيئًا */
+ if(/(iPhone|iPad|iPod)/.test(ua)&&/AppleWebKit/.test(ua)&&!/Safari\//.test(ua))return true;
+ if(/(iPhone|iPad|iPod)/.test(ua)&&!/Safari\/|CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser/.test(ua))return true;
+ return false;
 }
+window.__examNeedsPdf=needsPdf;
 function loadScript(src){
  return new Promise(function(res,rej){
   var s=document.createElement('script');s.src=src;s.async=true;
-  var t=setTimeout(function(){rej(new Error('timeout'));},25000);
-  s.onload=function(){clearTimeout(t);res();};
-  s.onerror=function(){clearTimeout(t);rej(new Error('load'));};
+  s.onload=function(){res();};
+  s.onerror=function(){rej(new Error('load '+src));};
   document.head.appendChild(s);
  });
 }
+function loadAny(srcs,ready){
+ /* سباق بين مرايا CDN: أول نجاح يكفي، ومهلة كلية واضحة بدل انتظار متسلسل طويل */
+ return new Promise(function(res,rej){
+  if(ready()){res();return;}
+  var left=srcs.length,done=false;
+  var t=setTimeout(function(){if(!done){done=true;rej(new Error('cdn timeout'));}},20000);
+  srcs.forEach(function(src){
+   loadScript(src).then(function(){
+    if(!done&&ready()){done=true;clearTimeout(t);res();}
+   }).catch(function(){
+    if(--left===0&&!done){done=true;clearTimeout(t);rej(new Error('cdn failed'));}
+   });
+  });
+ });
+}
+var libsPromise=null;
 function loadLibs(){
- var jobs=[];
- if(!window.html2canvas)jobs.push(loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js').catch(function(){
-  return loadScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');}));
- if(!(window.jspdf&&window.jspdf.jsPDF))jobs.push(loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js').catch(function(){
-  return loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');}));
- return Promise.all(jobs);
+ if(libsPromise)return libsPromise;
+ libsPromise=Promise.all([
+  loadAny(['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+   'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
+   'https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js'],
+   function(){return !!window.html2canvas;}),
+  loadAny(['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+   'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+   'https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js'],
+   function(){return !!(window.jspdf&&window.jspdf.jsPDF);})
+ ]).catch(function(e){libsPromise=null;throw e;});
+ return libsPromise;
+}
+/* تحميل مسبق هادئ داخل WebView حتى يكون التصدير فوريًا عند الضغط */
+if(needsPdf()){
+ var preload=function(){loadLibs().catch(function(){});};
+ if(window.requestIdleCallback)requestIdleCallback(preload,{timeout:4000});
+ else setTimeout(preload,1500);
 }
 function scopeSelector(sel){
  var parts=[],depth=0,cur='',i,c;
@@ -947,7 +991,10 @@ function generatePdf(){
  overlay.appendChild(style);
  function fail(err){
   pdfBusy=false;
-  msg.textContent='تعذّر توليد PDF هنا. جرّب فتح الرابط في متصفح الهاتف (Chrome أو Safari) ثم التصدير.';
+  msg.textContent='تعذّر توليد PDF هنا (قد يكون الاتصال بطيئًا). اضغط «إعادة المحاولة»، أو افتح الرابط في متصفح الهاتف (Chrome أو Safari) ثم التصدير.';
+  var b0=document.createElement('button');b0.className='exam-pdf-main';b0.textContent='إعادة المحاولة';
+  b0.onclick=function(){overlay.parentNode.removeChild(overlay);generatePdf();};
+  bar.appendChild(b0);
   var b1=document.createElement('button');b1.textContent='محاولة الطباعة';
   b1.onclick=function(){try{origPrint.call(window);}catch(e){}};
   var b2=document.createElement('button');b2.textContent='إغلاق';
@@ -955,10 +1002,13 @@ function generatePdf(){
   bar.appendChild(b1);bar.appendChild(b2);
   if(window.console)console.warn('[exam-pdf]',err);
  }
+ msg.textContent='جارٍ تجهيز ملف PDF… تحميل أدوات التصدير';
  loadLibs().then(function(){
+  msg.textContent='جارٍ تجهيز ملف PDF…';
   var clone=cleanClone(pdfSource());
   root.appendChild(clone);
-  return new Promise(function(res){setTimeout(res,350);}).then(function(){
+  var fontsReady=(document.fonts&&document.fonts.ready)?Promise.race([document.fonts.ready,new Promise(function(r){setTimeout(r,2500);})]):Promise.resolve();
+  return fontsReady.then(function(){return new Promise(function(res){setTimeout(res,350);});}).then(function(){
    var AVAIL=1123-38-53-58-6;
    var units=[];
    (function flatten(node,path){
@@ -1016,18 +1066,29 @@ function generatePdf(){
    });
    var pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
    var chain=Promise.resolve();
+   function renderPage(page,scale){
+    return window.html2canvas(page,{scale:scale,backgroundColor:'#ffffff',useCORS:true,allowTaint:false,imageTimeout:8000,logging:false,
+     onclone:function(doc){
+      var styles=doc.querySelectorAll('style');
+      for(var i=0;i<styles.length;i++)styles[i].textContent=styles[i].textContent.replace(/(oklch|oklab|lab|lch|color-mix)\((?:[^()]|\([^()]*\))*\)/g,'#666');
+      var styled=doc.querySelectorAll('[style]');
+      for(i=0;i<styled.length;i++){var v=styled[i].getAttribute('style');
+       if(/oklch|oklab|lab\(|lch\(|color-mix/.test(v))styled[i].setAttribute('style',v.replace(/(oklch|oklab|lab|lch|color-mix)\((?:[^()]|\([^()]*\))*\)/g,'#666'));}
+     }});
+   }
    pageEls.forEach(function(page,pi){
     chain=chain.then(function(){
      msg.textContent='جارٍ تجهيز ملف PDF… صفحة '+arNum(pi+1)+' من '+arNum(pageEls.length);
-     return window.html2canvas(page,{scale:1.6,backgroundColor:'#ffffff',useCORS:true,logging:false,
-      onclone:function(doc){
-       var styles=doc.querySelectorAll('style');
-       for(var i=0;i<styles.length;i++)styles[i].textContent=styles[i].textContent.replace(/(oklch|oklab|lab|lch|color-mix)\([^)]*\)/g,'#666');
-       var styled=doc.querySelectorAll('[style]');
-       for(i=0;i<styled.length;i++){var v=styled[i].getAttribute('style');
-        if(/oklch|oklab|lab\(|lch\(|color-mix/.test(v))styled[i].setAttribute('style',v.replace(/(oklch|oklab|lab|lch|color-mix)\([^)]*\)/g,'#666'));}
-      }}).then(function(canvas){
-      var sliceH=Math.round(1123*1.6),slices=Math.max(1,Math.ceil(canvas.height/sliceH));
+     /* حدود canvas في iOS: أبقِ الارتفاع والمساحة في نطاق آمن مهما طالت الصفحة */
+     var ph=page.offsetHeight||1123,scale=1.6;
+     if(ph*scale>6500)scale=Math.max(0.65,6500/ph);
+     if(794*scale*ph*scale>12000000)scale=Math.min(scale,Math.sqrt(12000000/(794*ph)));
+     return renderPage(page,scale).catch(function(){
+      scale=Math.min(1,scale);
+      return renderPage(page,scale); /* إعادة بمقياس أخف عند ضغط الذاكرة/الصورة */
+     }).then(function(canvas){
+      if(!canvas.width||!canvas.height)throw new Error('empty canvas');
+      var sliceH=Math.round(1123*scale),slices=Math.max(1,Math.ceil(canvas.height/sliceH));
       for(var si=0;si<slices;si++){
        if(pi>0||si>0)pdf.addPage();
        if(slices===1){
@@ -1036,15 +1097,18 @@ function generatePdf(){
         var chunk=document.createElement('canvas');chunk.width=canvas.width;chunk.height=sliceH;
         var ctx=chunk.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,chunk.width,chunk.height);
         ctx.drawImage(canvas,0,si*sliceH,canvas.width,sliceH,0,0,canvas.width,sliceH);
-        if(si>0){ /* ختم رقم الاختبار على كل جزء */
-         ctx.fillStyle=teacher?'#1e9e4a':'#fff';ctx.strokeStyle=teacher?'#0d6e2f':'#1a3a8f';ctx.lineWidth=7;
-         ctx.beginPath();if(ctx.roundRect)ctx.roundRect(61,61,96,78,13);else ctx.rect(61,61,96,78);ctx.fill();ctx.stroke();
-         ctx.fillStyle=teacher?'#fff':'#1a3a8f';ctx.font='800 46px Tajawal,Arial';ctx.textAlign='center';ctx.textBaseline='middle';
-         ctx.fillText(NUM,109,102);
+        if(si>0){ /* ختم رقم الاختبار على كل جزء، بمقاس متناسب مع scale */
+         var k=scale/1.6;
+         ctx.fillStyle=teacher?'#1e9e4a':'#fff';ctx.strokeStyle=teacher?'#0d6e2f':'#1a3a8f';ctx.lineWidth=7*k;
+         ctx.beginPath();if(ctx.roundRect)ctx.roundRect(61*k,61*k,96*k,78*k,13*k);else ctx.rect(61*k,61*k,96*k,78*k);ctx.fill();ctx.stroke();
+         ctx.fillStyle=teacher?'#fff':'#1a3a8f';ctx.font='800 '+Math.round(46*k)+'px Tajawal,Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+         ctx.fillText(NUM,109*k,102*k);
         }
-        pdf.addImage(chunk.toDataURL('image/jpeg',0.92),'JPEG',0,0,210,297);
+        pdf.addImage(chunk.toDataURL('image/jpeg',0.88),'JPEG',0,0,210,297);
+        chunk.width=0;chunk.height=0; /* تحرير ذاكرة الشريحة فورًا */
        }
       }
+      canvas.width=0;canvas.height=0;
      });
     });
    });
@@ -1059,17 +1123,26 @@ function generatePdf(){
     share.onclick=function(){
      var file=null;
      try{file=new File([blob],fname,{type:'application/pdf'});}catch(e){}
-     if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
-      navigator.share({files:[file],title:fname}).catch(function(){});
-     }else{
-      var a=document.createElement('a');a.href=url;a.download=fname;
+     function download(){
+      var a=document.createElement('a');a.href=url;a.download=fname;a.target='_blank';a.rel='noopener';
       document.body.appendChild(a);a.click();a.remove();
+      msg.textContent='إن لم يبدأ الحفظ، اضغط «فتح PDF» ثم احفظه من قائمة المشاركة في الأعلى.';
      }
+     if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:fname}).catch(function(err){
+       if(!err||err.name!=='AbortError')download(); /* إلغاء المستخدم لا يُستبدل بتنزيل قسري */
+      });
+     }else if(navigator.share){
+      /* بعض WebView يشارك روابط لا ملفات: افتح الملف ليُحفظ من عارضه */
+      download();
+     }else download();
     };
     var open=document.createElement('a');open.textContent='فتح PDF';open.href=url;open.target='_blank';open.rel='noopener';
+    var hint=document.createElement('p');hint.style.cssText='margin:8px 0 0;font-size:14px;font-weight:700';
+    hint.textContent='من Telegram: «مشاركة / حفظ PDF» يرسل الملف أو يحفظه في ملفات الهاتف.';
     var close=document.createElement('button');close.textContent='إغلاق';
     close.onclick=function(){overlay.parentNode.removeChild(overlay);};
-    bar.appendChild(share);bar.appendChild(open);bar.appendChild(close);
+    bar.appendChild(share);bar.appendChild(open);bar.appendChild(close);bar.appendChild(hint);
     overlay.scrollTop=0;
    });
   });
