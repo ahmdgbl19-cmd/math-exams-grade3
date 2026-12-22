@@ -220,14 +220,11 @@ body.teacher .exam-num-badge,.exam-num-badge.teacher{background:#1e9e4a;border-c
 <style id="protect-layer-css">
 body{-webkit-user-select:none;user-select:none}
 input,textarea,select{-webkit-user-select:text;user-select:text}
-#protect-warn{display:none;position:fixed;inset:auto 0 0 0;z-index:99999;background:#7c2d12;color:#fff;text-align:center;padding:.6em;font-family:Tajawal,Arial,sans-serif}
 </style>
 <script id="protect-layer">
 (function(){
 "use strict";
-var warn=document.createElement('div');warn.id='protect-warn';warn.textContent='⚠️ هذا المحتوى محمي — النسخ غير مسموح';
-document.addEventListener('DOMContentLoaded',function(){document.body.appendChild(warn);});
-function block(e){e.preventDefault();warn.style.display='block';setTimeout(function(){warn.style.display='none';},1800);return false;}
+function block(e){e.preventDefault();return false;}
 document.addEventListener('contextmenu',block);
 document.addEventListener('copy',block);
 document.addEventListener('cut',block);
@@ -236,24 +233,80 @@ document.addEventListener('keydown',function(e){
   var k=(e.key||'').toLowerCase();
   if(e.key==='F12'||((e.ctrlKey||e.metaKey)&&e.shiftKey&&['i','j','c'].indexOf(k)>-1)||((e.ctrlKey||e.metaKey)&&['u','s'].indexOf(k)>-1))return block(e);
 });
-setInterval(function(){
-  var open=(window.outerWidth-window.innerWidth>160)||(window.outerHeight-window.innerHeight>160);
-  if(open)warn.style.display='block';
-},1200);
 })();
 </script>
 <!-- exam-print-number -->
 <style>
 #exam-print-num{display:none!important}
+table.exam-print-table{display:block;width:100%;border-collapse:collapse;border:0;margin:0}
+table.exam-print-table>thead{display:none}
+table.exam-print-table>tbody,table.exam-print-table>tbody>tr,table.exam-print-table>tbody>tr>td{display:block;padding:0;border:0;margin:0}
+.exam-print-qnum{display:none!important}
 @media print{
-body>#exam-print-num{display:flex!important;position:fixed;top:3mm;left:3mm;z-index:2147483647;align-items:center;justify-content:center;min-width:13mm;height:13mm;padding:1mm 2.5mm;border:.9mm solid #1a3a8f;border-radius:2mm;background:#fff;color:#1a3a8f;font:800 22pt/1 Tajawal,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body.exam-print-teacher>#exam-print-num{background:#1e9e4a;border-color:#0d6e2f;color:#fff}
+table.exam-print-table{display:table!important;width:100%;border-collapse:collapse;border:0;margin:0}
+table.exam-print-table>thead{display:table-header-group!important}
+table.exam-print-table>tbody{display:table-row-group!important}
+table.exam-print-table tr{display:table-row!important}
+table.exam-print-table td{display:table-cell!important;padding:0!important;border:0!important;vertical-align:top}
+.exam-print-num-badge{display:inline-flex;align-items:center;justify-content:center;min-width:13mm;height:13mm;padding:1mm 2.5mm;margin:0 0 2mm 0;border:.9mm solid #1a3a8f;border-radius:2mm;background:#fff;color:#1a3a8f;font:800 22pt/1 Tajawal,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body.exam-print-teacher .exam-print-num-badge{background:#1e9e4a;border-color:#0d6e2f;color:#fff}
+body.exam-print-webkit .exam-print-qnum{display:inline-flex!important;float:left;align-items:center;justify-content:center;min-width:8mm;height:8mm;padding:.5mm 1.5mm;margin:0 0 1mm 2mm;border:.6mm solid #1a3a8f;border-radius:1.5mm;background:#fff;color:#1a3a8f;font:800 13pt/1 Tajawal,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body.exam-print-webkit.exam-print-teacher .exam-print-qnum{background:#1e9e4a;border-color:#0d6e2f;color:#fff}
 }
 </style>
 <div id="exam-print-num" aria-hidden="true">٢١</div>
 <script>
 (function(){
+var NUM='٢١';
 function setTeacher(t){if(document.body)document.body.classList.toggle('exam-print-teacher',!!t);}
+if(/Apple/.test(navigator.vendor||''))document.documentElement.classList.add('exam-print-webkit-doc');
+function markWebkit(){if(document.body&&/Apple/.test(navigator.vendor||''))document.body.classList.add('exam-print-webkit');}
+function badge(cls){var s=document.createElement('span');s.className=cls;s.textContent=NUM;s.setAttribute('aria-hidden','true');return s;}
+function addQnums(root){
+ var sel='.p-q,.pdf-q,.q,.question,.item,.p-passage';
+ var els=root.querySelectorAll(sel);
+ for(var i=0;i<els.length;i++){
+  var el=els[i],nested=false,p=el.parentElement;
+  while(p&&p!==root){if(p.matches&&p.matches(sel)){nested=true;break;}p=p.parentElement;}
+  if(nested||el.querySelector(':scope > .exam-print-qnum'))continue;
+  el.insertBefore(badge('exam-print-qnum'),el.firstChild);
+ }
+}
+function wrap(container){
+ if(!container||container.querySelector(':scope > table.exam-print-table'))return;
+ var nodes=[],i;
+ for(i=0;i<container.childNodes.length;i++)nodes.push(container.childNodes[i]);
+ if(!nodes.length)return;
+ var table=document.createElement('table');table.className='exam-print-table';
+ var thead=document.createElement('thead'),htr=document.createElement('tr'),htd=document.createElement('td');
+ htd.appendChild(badge('exam-print-num-badge'));htr.appendChild(htd);thead.appendChild(htr);
+ var tbody=document.createElement('tbody'),btr=document.createElement('tr'),btd=document.createElement('td');
+ for(i=0;i<nodes.length;i++)btd.appendChild(nodes[i]);
+ btr.appendChild(btd);tbody.appendChild(btr);
+ table.appendChild(thead);table.appendChild(tbody);
+ container.appendChild(table);
+ addQnums(btd);
+}
+function wrapBody(){
+ if(document.getElementById('exam-print-body'))return;
+ var keep=[],move=[],i,el;
+ for(i=0;i<document.body.childNodes.length;i++){
+  el=document.body.childNodes[i];
+  if(el.nodeType===1&&(/^(SCRIPT|STYLE|LINK)$/.test(el.tagName)||el.id==='exam-print-num'))keep.push(el);
+  else move.push(el);
+ }
+ if(!move.length)return;
+ var holder=document.createElement('div');holder.id='exam-print-body';
+ document.body.insertBefore(holder,move[0].nodeType===1?move[0]:null);
+ for(i=0;i<move.length;i++)holder.appendChild(move[i]);
+ wrap(holder);
+}
+function apply(){
+ markWebkit();
+ var area=document.getElementById('printArea')||document.getElementById('pdf-print-area');
+ if(area){if(area.childNodes.length)wrap(area);}
+ else if(document.body&&!window.__pdfPrint){wrapBody();var h=document.getElementById('exam-print-body');if(h)addQnums(h);}
+}
 document.addEventListener('click',function(e){
  var el=e.target&&e.target.closest?e.target.closest('button,a,[onclick]'):null;
  if(!el)return;
@@ -261,18 +314,43 @@ document.addEventListener('click',function(e){
  if(/المعلم|teacher|exportPDF\(\s*true/.test(sig))setTeacher(true);
  else if(/الطالب|student|exportPDF\(\s*false/.test(sig))setTeacher(false);
 },true);
-function wrap(name){
+var origPrint=window.print;
+window.print=function(){try{apply();}catch(e){}return origPrint.apply(window,arguments);};
+window.addEventListener('beforeprint',function(){try{apply();}catch(e){}});
+function wrapFn(name){
  var fn=window[name];
  if(typeof fn==='function'&&!fn.__examPrintNum){
   var orig=fn;
-  window[name]=function(a){setTeacher(a===true||a==='teacher');return orig.apply(this,arguments);};
+  window[name]=function(a){setTeacher(a===true||a==='teacher');var r=orig.apply(this,arguments);try{apply();}catch(e){}return r;};
   window[name].__examPrintNum=1;
  }
 }
 var tries=0,timer=setInterval(function(){
- wrap('exportPDF');wrap('buildPrint');
+ wrapFn('exportPDF');wrapFn('buildPrint');
  if(++tries>300)clearInterval(timer);
 },100);
+function observe(){
+ markWebkit();
+ var area=document.getElementById('printArea');
+ if(area){
+  new MutationObserver(function(){if(area.childNodes.length&&!area.querySelector(':scope > table.exam-print-table'))wrap(area);})
+   .observe(area,{childList:true});
+  if(area.childNodes.length)wrap(area);
+ }else if(!document.getElementById('pdf-print-area')){
+  /* طباعة مباشرة من جسم الصفحة (الرئيسية): لفّ المحتوى من البداية،
+     بعد اكتمال تحميل السكربتات حتى لا نسبق طبقة الإلكترونية */
+  var tryDirect=function(){if(!window.__pdfPrint&&!document.getElementById('pdf-print-area'))try{apply();}catch(e){}};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(tryDirect,600);});
+  else setTimeout(tryDirect,600);
+ }
+ /* الإلكترونية تنشئ منطقة الطباعة عند الضغط */
+ new MutationObserver(function(){
+  var a=document.getElementById('pdf-print-area');
+  if(a&&a.childNodes.length&&!a.querySelector(':scope > table.exam-print-table'))wrap(a);
+ }).observe(document.body,{childList:true});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',observe);
+else observe();
 })();
 </script>
 <!-- /exam-print-number -->
